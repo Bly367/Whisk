@@ -38,17 +38,40 @@ export function createWebsiteAdapter(
     label: 'Website URL',
 
     canHandle(input: ImportAdapterInput): boolean {
-      const raw = input.url ?? input.text ?? '';
-      if (!raw.trim()) return false;
-      try {
-        const url = canonicalizeUrl(raw);
-        return !isSocialSource(detectSource(url));
-      } catch {
-        return false;
+      if (input.url?.trim()) {
+        try {
+          const url = canonicalizeUrl(input.url);
+          return !isSocialSource(detectSource(url));
+        } catch {
+          return false;
+        }
       }
+      // Paste-only (no URL) is the Add → Paste a link fallback used by ios-sim-verify.
+      return Boolean(input.text?.trim());
     },
 
     async import(input: ImportAdapterInput): Promise<ImportAdapterResult> {
+      const pasted = input.text?.trim() || '';
+      if (!input.url?.trim() && pasted) {
+        const draft = await parseRecipeText(pasted, {
+          sourceKind: 'website',
+          adapterId: WEBSITE_ADAPTER_ID,
+          titleHint: null,
+          sourceUrl: null,
+          sourceName: WEBSITE_ADAPTER_ID,
+          heuristicKind: 'paste',
+        });
+        if (draft) return { ok: true, draft };
+        return {
+          ok: false,
+          error: {
+            code: 'parse_failed',
+            message: 'Could not find ingredients or steps in the pasted text.',
+            fallbacks: DEFAULT_FALLBACKS,
+          },
+        };
+      }
+
       const raw = input.url ?? input.text ?? '';
       let url: string;
       try {

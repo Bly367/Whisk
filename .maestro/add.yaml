@@ -1,0 +1,20 @@
+appId: app.whisk.mobile
+name: add
+---
+- launchApp
+- runFlow: dismiss-open-link.yaml
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- tapOn:
+    id: tab-add
+- extendedWaitUntil:
+    visible:
+      id: screen-add
+    timeout: 60000
+- takeScreenshot: add
+- assertVisible:
+    id: 'add-source-link'
+- assertVisible:
+    id: 'add-source-manual'

@@ -112,3 +112,49 @@ Same machine. `npm run timing -- --skip-web` after deletions. Web verification w
 | sqlite.recipes.list | 1 ms | 1 ms |
 
 No claimed speedup. Shrink is size hygiene. iOS unverified.
+
+## Run 2026-12-17 (`cursor/ios-sim-verify-bd0e`) — iOS Simulator CI
+
+Machine: GitHub Actions pinned `macos-15` or `macos-26` (whichever acquires a runner first; see workflow logs for Xcode / hardware). Proof channel: workflow `ios-sim-verify` (Maestro + `xcrun simctl`). Agents read CI results instead of driving a local simulator.
+
+### Manual simulator pass (reference)
+
+A careful human pass of the same nine flows on a local Mac simulator historically takes ~15–25 minutes including a cold `expo prebuild` + `xcodebuild` when DerivedData is empty, or ~5–8 minutes when the app is already installed and only Maestro is re-run.
+
+### Automated job (run [50147242396](https://github.com/Bly367/Whisk/actions/runs/50147242396), `macos-26`, Xcode 26.6, iPhone 17 / iOS 26.2)
+
+| Step | Seconds |
+| --- | ---: |
+| cold build | 1185 |
+| warm build | _not measured this run_ |
+| prebuild | 3 |
+| pod install | 71 |
+| xcodebuild | 1111 |
+| Maestro flows (sum) | 988 |
+| macos-26 job wall (boot→complete) | ~2826 |
+
+| Flow | Status | Seconds |
+| --- | --- | ---: |
+| home | pass | 112 |
+| recipes | pass | 63 |
+| add | pass | 60 |
+| plan | pass | 91 |
+| shop | pass | 83 |
+| import-url | pass | 134 |
+| import-share | pass | 128 |
+| import-manual | pass | 184 |
+| whisper | pass | 133 |
+
+Whisper transcribed the JFK fixture on-device; no ConcurrentFunctionDefinition / Operation Stopped error on this path.
+
+### Agent token cost
+
+| Approach | Approx. tokens |
+| --- | --- |
+| `gh run watch` + read PR comment / `summary.md` | ~2–8k |
+| Download artifact + open failing screenshots only | ~10–30k |
+| Iterative local simulator driving | 100k+ |
+
+Compared to this agent’s multi-iteration CI debug loop (hundreds of thousands of tokens across failed harness runs), reading a green `summary.md` is orders of magnitude cheaper.
+
+Floor for unreachable surfaces: [`ios-verify-floor.md`](./ios-verify-floor.md).

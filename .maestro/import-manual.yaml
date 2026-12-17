@@ -1,0 +1,66 @@
+appId: app.whisk.mobile
+name: import-manual
+---
+- launchApp
+- runFlow: dismiss-open-link.yaml
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- tapOn:
+    id: tab-add
+- extendedWaitUntil:
+    visible:
+      id: screen-add
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: add-source-manual
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: add-source-manual
+- extendedWaitUntil:
+    visible:
+      id: screen-import-manual
+    timeout: 60000
+- tapOn:
+    id: manual-title
+- inputText: Maestro Manual Soup
+- tapOn:
+    id: manual-ingredients
+- inputText: "1 cup broth\n1 onion"
+- scrollUntilVisible:
+    element:
+      id: manual-steps
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+- tapOn:
+    id: manual-steps
+- inputText: "1. Simmer\n2. Serve"
+- swipe:
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: manual-continue
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+- swipe:
+    direction: DOWN
+- tapOn: Review before saving
+- extendedWaitUntil:
+    visible:
+      id: screen-import-preview
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: preview-save
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+- takeScreenshot: import-manual
+- assertVisible: Save recipe
+- assertVisible:
+    id: preview-save

@@ -1,0 +1,213 @@
+name: ios-sim-verify
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      force_cold:
+        description: 'Bypass DerivedData/Pods caches for a cold build timing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: ios-sim-verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # macos-15 tops out at Xcode 26.3, which fails ExpoModulesJSI. Keep the job
+  # so a queued macos-26 run has a second label, but it is not a passing path.
+  macos-15:
+    # Soft-fail: Xcode on macos-15 is below 26.6 and cannot compile Whisk.
+    # Keep the label for queue fallback; do not redden the commit check.
+    continue-on-error: true
+    uses: ./.github/workflows/ios-sim-verify-runner.yml
+    with:
+      runner: macos-15
+      force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
+
+  # macos-14 was retired 2026-11-02. macos-26 ships Xcode 26.6 and built Whisk.app.
+  macos-26:
+    uses: ./.github/workflows/ios-sim-verify-runner.yml
+    with:
+      runner: macos-26
+      force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
+
+  macos-26-retry:
+    needs: macos-26
+    # cancelled (queue timeout) skips dependents unless always() is set
+    if: ${{ always() && needs.macos-26.result != 'success' }}
+    uses: ./.github/workflows/ios-sim-verify-runner.yml
+    with:
+      runner: macos-26
+      artifact: ios-sim-verify-macos-26-retry
+      force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
+
+  queue-watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Cancel Mac jobs queued longer than 10 minutes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const runId = context.runId;
+            const deadline = Date.now() + 10 * 60 * 1000;
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+            const listMacJobs = async () => {
+              const { data } = await github.rest.actions.listJobsForWorkflowRun({
+                owner,
+                repo,
+                run_id: runId,
+              });
+              return data.jobs.filter((j) => /macos-15|macos-26/.test(j.name));
+            };
+
+            const cancelJob = async (job) => {
+              core.info(`Cancelling queued job ${job.name} (${job.id}) after 10+ minutes`);
+              try {
+                await github.request('POST /repos/{owner}/{repo}/actions/jobs/{job_id}/cancel', {
+                  owner,
+                  repo,
+                  job_id: job.id,
+                });
+              } catch (error) {
+                core.warning(`Job-level cancel unavailable for ${job.name}: ${error.message}`);
+              }
+            };
+
+            while (Date.now() < deadline) {
+              const mac = await listMacJobs();
+              if (mac.length === 0) {
+                await sleep(15000);
+                continue;
+              }
+              const started = mac.filter((j) => j.status !== 'queued' && j.status !== 'pending');
+              const queued = mac.filter((j) => j.status === 'queued' || j.status === 'pending');
+              if (started.length > 0 && queued.length > 0) {
+                core.info(`Runner acquired by ${started.map((j) => j.name).join(', ')}; leaving queued sibling until 10m`);
+              }
+              if (started.length === mac.length || mac.every((j) => j.status === 'completed')) {
+                core.info('All Mac jobs left the queue');
+                return;
+              }
+              await sleep(20000);
+            }
+
+            const mac = await listMacJobs();
+            const queued = mac.filter((j) => j.status === 'queued' || j.status === 'pending');
+            const started = mac.filter((j) => j.status === 'in_progress' || j.status === 'completed');
+            for (const job of queued) {
+              await cancelJob(job);
+            }
+            if (started.length === 0 && queued.length > 0) {
+              core.warning('No Mac runner acquired within 10 minutes on macos-15 or macos-26');
+            }
+
+  ios-sim-verify:
+    needs: [macos-15, macos-26, macos-26-retry, queue-watchdog]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download runner artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: ios-sim-verify-*
+        continue-on-error: true
+
+      - name: Pick the first successful Mac run
+        id: pick
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/ios-sim-verify
+          winner=""
+          for label in macos-26-retry macos-26 macos-15; do
+            dir="artifacts/ios-sim-verify-${label}"
+            if [ -f "$dir/summary.jsonl" ] && ! grep -q '"status":"fail"' "$dir/summary.jsonl"; then
+              winner="$label"
+              cp -a "$dir/." artifacts/ios-sim-verify/
+              break
+            fi
+          done
+          if [ -z "$winner" ]; then
+            for label in macos-26-retry macos-26 macos-15; do
+              dir="artifacts/ios-sim-verify-${label}"
+              if [ -d "$dir" ]; then
+                winner="$label"
+                cp -a "$dir/." artifacts/ios-sim-verify/ || true
+                break
+              fi
+            done
+          fi
+          echo "winner=${winner:-none}" >> "$GITHUB_OUTPUT"
+          echo "Selected runner artifact: ${winner:-none}"
+          ls -la artifacts || true
+          if [ -f artifacts/ios-sim-verify/summary.md ]; then
+            cat artifacts/ios-sim-verify/summary.md
+          fi
+
+      - name: Upload canonical artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-sim-verify
+          path: artifacts/ios-sim-verify
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Comment PR with flow results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        env:
+          WINNER: ${{ steps.pick.outputs.winner }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const summaryPath = path.join('artifacts/ios-sim-verify/summary.md');
+            let body = '## ios-sim-verify\n\n_No summary produced._';
+            if (fs.existsSync(summaryPath)) {
+              body = fs.readFileSync(summaryPath, 'utf8');
+            }
+            const winner = process.env.WINNER || 'none';
+            const artifactHint = `\n\nRunner: \`${winner}\`. Artifact: \`ios-sim-verify\` on [this run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}).`;
+            body = `${'<!-- ios-sim-verify -->'}\n${body.trimEnd()}${artifactHint}`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes('<!-- ios-sim-verify -->'));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Require one green Mac verify
+        run: |
+          set -euo pipefail
+          if [ "${{ needs.macos-26.result }}" = "success" ] || [ "${{ needs.macos-26-retry.result }}" = "success" ]; then
+            echo "macos-26 completed Maestro flows"
+            exit 0
+          fi
+          echo "macos-26 (${{ needs.macos-26.result }}) and retry (${{ needs.macos-26-retry.result }}) did not pass; macos-15 was ${{ needs.macos-15.result }}"
+          exit 1

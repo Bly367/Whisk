@@ -1,0 +1,13 @@
+appId: app.whisk.mobile
+name: home
+---
+- launchApp:
+    clearState: true
+- runFlow: dismiss-open-link.yaml
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- takeScreenshot: home
+- assertVisible:
+    id: screen-home

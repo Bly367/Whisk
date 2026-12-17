@@ -1,0 +1,224 @@
+name: ios-sim-verify-runner
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      force_cold:
+        required: false
+        type: boolean
+        default: false
+      artifact:
+        required: false
+        type: string
+        default: ''
+    outputs:
+      conclusion:
+        description: Job conclusion placeholder; caller reads job status
+        value: done
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    env:
+      EXPO_PUBLIC_IOS_VERIFY: '1'
+      IOS_BUNDLE_ID: app.whisk.mobile
+      IOS_SIM_DEVICE: iPhone 16
+      IOS_VERIFY_OUT: ${{ github.workspace }}/artifacts/ios-sim-verify
+      IOS_DERIVED_DATA: ${{ github.workspace }}/build/DerivedData
+      WHISPER_MODEL_CACHE: ${{ github.workspace }}/.cache/whisper-models
+      IOS_RUNNER_LABEL: ${{ inputs.runner }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Job start timestamp
+        id: jobstart
+        run: echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cache node_modules
+        id: cache-node
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ios-node-${{ runner.os }}-${{ inputs.runner }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install npm dependencies
+        if: steps.cache-node.outputs.cache-hit != 'true'
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Cache CocoaPods
+        id: cache-pods
+        if: ${{ !inputs.force_cold }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ios/Pods
+          key: ios-pods-${{ runner.os }}-${{ inputs.runner }}-${{ hashFiles('package-lock.json', 'app.json', 'package.json') }}
+
+      - name: Cache DerivedData
+        id: cache-dd
+        if: ${{ !inputs.force_cold }}
+        uses: actions/cache@v4
+        with:
+          path: build/DerivedData
+          key: ios-dd-${{ runner.os }}-${{ inputs.runner }}-${{ hashFiles('package-lock.json', 'app.json', 'package.json', 'app/**', 'features/**', 'import/**', 'components/**', 'data/**') }}
+
+      - name: Cache Whisper tiny model
+        id: cache-whisper
+        uses: actions/cache@v4
+        with:
+          path: .cache/whisper-models
+          key: whisper-ggml-tiny-en-v1
+
+      - name: Download Whisper tiny.en model
+        if: steps.cache-whisper.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$WHISPER_MODEL_CACHE"
+          curl -L --fail --retry 3 -o "$WHISPER_MODEL_CACHE/ggml-tiny.en.bin" \
+            "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin"
+          ls -la "$WHISPER_MODEL_CACHE"
+
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Select Xcode
+        run: |
+          # Default Xcode.app on macos-15 is 16.4 (Swift 6.1). ExpoModulesJSI needs Swift tools 6.2.
+          # Xcode 26.3 failed RuntimeScheduler annotations; prefer 26.4+ when installed.
+          preferred=""
+          for candidate in /Applications/Xcode_26.6.app /Applications/Xcode_26.5.app /Applications/Xcode_26.4.app; do
+            if [ -d "$candidate" ]; then preferred="$candidate"; break; fi
+          done
+          latest="$(ls -d /Applications/Xcode_[0-9]*.app | grep -vE 'Xcode_[0-9]+\.[0-9]+\.[0-9]+\.app$' | sort -V | tail -1)"
+          chosen="${preferred:-$latest}"
+          echo "Selecting ${chosen}"
+          sudo xcode-select -s "${chosen}/Contents/Developer"
+          xcodebuild -version
+          xcrun simctl list devices available | head -80
+
+      - name: Require Xcode 26.6
+        run: |
+          ver="$(xcodebuild -version | awk '/^Xcode /{print $2}')"
+          echo "Xcode ${ver}"
+          # 26.3 cannot compile ExpoModulesJSI RuntimeScheduler annotations.
+          python3 - <<'PY'
+          import os, sys
+          ver = os.popen("xcodebuild -version").read().split()[1]
+          parts = [int(p) for p in ver.split(".")[:2]]
+          if parts < [26, 6]:
+              print(f"Xcode {ver} is below 26.6; this runner cannot build Whisk")
+              sys.exit(1)
+          PY
+
+      - name: Build iOS simulator app
+        id: build
+        run: |
+          chmod +x scripts/ios-verify/*.sh
+          mkdir -p "$IOS_VERIFY_OUT/logs"
+          export IOS_BUILD_KIND=cold
+          if [ "${{ steps.cache-dd.outputs.cache-hit }}" = "true" ] && [ "${{ inputs.force_cold }}" != "true" ]; then
+            export IOS_BUILD_KIND=warm
+          fi
+          if [ "${{ inputs.force_cold }}" = "true" ]; then
+            export IOS_BUILD_KIND=cold
+            rm -rf "$IOS_DERIVED_DATA" ios/Pods || true
+          fi
+          ./scripts/ios-verify/build-ios.sh
+          if [ -f "$IOS_VERIFY_OUT/logs/build.seconds" ]; then
+            secs=$(cat "$IOS_VERIFY_OUT/logs/build.seconds")
+            if [ "$IOS_BUILD_KIND" = "warm" ]; then
+              echo "IOS_VERIFY_WARM_BUILD_SECONDS=$secs" >> "$GITHUB_ENV"
+            else
+              echo "IOS_VERIFY_COLD_BUILD_SECONDS=$secs" >> "$GITHUB_ENV"
+            fi
+          fi
+          for f in prebuild pod xcodebuild; do
+            if [ -f "$IOS_VERIFY_OUT/logs/${f}.seconds" ]; then
+              echo "IOS_VERIFY_$(echo "$f" | tr '[:lower:]' '[:upper:]')_SECONDS=$(cat "$IOS_VERIFY_OUT/logs/${f}.seconds")" >> "$GITHUB_ENV"
+            fi
+          done
+          echo "runner=${{ inputs.runner }}" >> "$IOS_VERIFY_OUT/logs/runner.txt"
+
+      - name: Boot simulator and install app
+        run: |
+          set -euo pipefail
+          UDID="$(./scripts/ios-verify/boot-sim.sh)"
+          echo "Booted UDID=${UDID}"
+          if [[ ! "$UDID" =~ ^[A-F0-9-]{36}$ ]]; then
+            echo "boot-sim did not return a simulator UDID"
+            xcrun simctl list devices available || true
+            exit 1
+          fi
+          APP_PATH=$(cat "$IOS_VERIFY_OUT/logs/app.path")
+          xcrun simctl install "$UDID" "$APP_PATH"
+          xcrun simctl launch "$UDID" "$IOS_BUNDLE_ID" || true
+          sleep 5
+          ./scripts/ios-verify/inject-whisper-model.sh "$WHISPER_MODEL_CACHE/ggml-tiny.en.bin"
+          xcrun simctl terminate "$UDID" "$IOS_BUNDLE_ID" 2>/dev/null || true
+
+      - name: Run Maestro flows
+        id: maestro
+        run: |
+          set +e
+          ./scripts/ios-verify/run-flows.sh
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Total job timing
+        if: always()
+        run: |
+          end=$(date +%s)
+          start=${{ steps.jobstart.outputs.epoch }}
+          echo "IOS_VERIFY_TOTAL_SECONDS=$((end - start))" >> "$GITHUB_ENV"
+          if [ -f "$IOS_VERIFY_OUT/summary.jsonl" ]; then
+            node scripts/ios-verify/summarize.mjs "$IOS_VERIFY_OUT"
+          fi
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact != '' && inputs.artifact || format('ios-sim-verify-{0}', inputs.runner) }}
+          path: artifacts/ios-sim-verify
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fail job on red flows
+        if: always()
+        run: |
+          if [ "${{ steps.maestro.outputs.exit_code }}" != "0" ] && [ -n "${{ steps.maestro.outputs.exit_code }}" ]; then
+            echo "Maestro reported failures"
+            exit 1
+          fi
+          if [ ! -f "$IOS_VERIFY_OUT/summary.jsonl" ]; then
+            echo "Missing flow summary — build or Maestro did not complete"
+            exit 1
+          fi
+          if grep -q '"status":"fail"' "$IOS_VERIFY_OUT/summary.jsonl"; then
+            exit 1
+          fi
+          if ls "$IOS_VERIFY_OUT/logs"/*.ips "$IOS_VERIFY_OUT/logs"/*.crash >/dev/null 2>&1; then
+            if grep -l -i 'whisk\|app.whisk' "$IOS_VERIFY_OUT/logs"/*.ips "$IOS_VERIFY_OUT/logs"/*.crash 2>/dev/null; then
+              echo "Whisk crash report found"
+              exit 1
+            fi
+          fi
