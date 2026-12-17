@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { radius, spacing } from '@/constants/tokens';
-import { runImport, useImportSessionStore, WEBSITE_ADAPTER_ID } from '@/import';
+import { runImport } from '@/import/adapters/registry';
+import { WEBSITE_ADAPTER_ID } from '@/import/adapters/websiteAdapter';
+import { useImportSessionStore } from '@/import/sessionStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function ImportUrlScreen() {

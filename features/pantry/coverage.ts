@@ -25,19 +25,25 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** True when either name equals the other or appears as a whole-word phrase. */
-export function pantryNamesMatch(pantryName: string, ingredientName: string): boolean {
-  const pantry = normalizePantryName(pantryName);
-  const ingredient = normalizePantryName(ingredientName);
+const phrasePatterns = new Map<string, RegExp>();
+
+function phrasePattern(normalized: string): RegExp {
+  const cached = phrasePatterns.get(normalized);
+  if (cached) return cached;
+  const pattern = new RegExp(`(?:^|\\s)${escapeRegExp(normalized)}(?:\\s|$)`);
+  phrasePatterns.set(normalized, pattern);
+  return pattern;
+}
+
+function normalizedNamesMatch(pantry: string, ingredient: string): boolean {
   if (!pantry || !ingredient) return false;
   if (pantry === ingredient) return true;
+  return phrasePattern(pantry).test(ingredient) || phrasePattern(ingredient).test(pantry);
+}
 
-  const asWholePhrase = (needle: string, haystack: string): boolean => {
-    const pattern = new RegExp(`(?:^|\\s)${escapeRegExp(needle)}(?:\\s|$)`);
-    return pattern.test(haystack);
-  };
-
-  return asWholePhrase(pantry, ingredient) || asWholePhrase(ingredient, pantry);
+/** True when either name equals the other or appears as a whole-word phrase. */
+export function pantryNamesMatch(pantryName: string, ingredientName: string): boolean {
+  return normalizedNamesMatch(normalizePantryName(pantryName), normalizePantryName(ingredientName));
 }
 
 export function scorePantryCoverage(
@@ -45,7 +51,10 @@ export function scorePantryCoverage(
   pantryNames: string[],
 ): PantryCoverage {
   const ingredients = ingredientNames.map((n) => n.trim()).filter(Boolean);
-  const pantry = pantryNames.map((n) => n.trim()).filter(Boolean);
+  const pantry = pantryNames
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .map((name) => ({ raw: name, normalized: normalizePantryName(name) }));
 
   if (ingredients.length === 0) {
     return {
@@ -61,7 +70,8 @@ export function scorePantryCoverage(
   const missingNames: string[] = [];
 
   for (const ingredient of ingredients) {
-    const hit = pantry.some((item) => pantryNamesMatch(item, ingredient));
+    const normalizedIngredient = normalizePantryName(ingredient);
+    const hit = pantry.some((item) => normalizedNamesMatch(item.normalized, normalizedIngredient));
     if (hit) {
       matchedNames.push(ingredient);
     } else {

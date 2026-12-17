@@ -9,7 +9,8 @@ import { PlaceholderHero } from '@/components/ui/PlaceholderHero';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { radius, spacing } from '@/constants/tokens';
-import { ocrAdapter, useImportSessionStore } from '@/import';
+import { ocrAdapter } from '@/import/adapters/ocrAdapter';
+import { useImportSessionStore } from '@/import/sessionStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /**

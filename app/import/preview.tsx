@@ -9,12 +9,9 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { createId } from '@/data/util';
 import { radius, spacing } from '@/constants/tokens';
-import {
-  commitImportDraft,
-  ImportCommitError,
-  parseIngredientLine,
-  useImportSessionStore,
-} from '@/import';
+import { commitImportDraft, ImportCommitError } from '@/import/commit';
+import { parseIngredientLine } from '@/import/parse/ingredients';
+import { useImportSessionStore } from '@/import/sessionStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /**

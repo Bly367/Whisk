@@ -4,12 +4,21 @@ import { parseRecipeText, type ParseRecipeBudget } from '@/import/parse/parseRec
 import { detectSource } from '@/import/parse/url';
 import { fetchSocialMeta, type SocialMeta } from '@/import/social/socialMeta';
 import { videoFromUrl } from '@/import/social/videoFromUrl';
-import { transcribeVideo } from '@/import/transcribe';
+import type { transcribeVideo as TranscribeVideo } from '@/import/transcribe';
 import { AUTO_SAVE_MIN_INGREDIENTS, scoreDraft } from '@/import/score';
 import type { ImportDraft } from '@/import/types';
 import { useAutoImportStore } from '@/import/autoImportStore';
 import { fetchText, type FetchTextResult } from '@/import/net/fetchText';
 import { isPublicHttpsUrl } from '@/import/net/publicUrl';
+
+async function transcribeVideo(
+  ...args: Parameters<typeof TranscribeVideo>
+): ReturnType<typeof TranscribeVideo> {
+  // Lazy require so URL/caption imports do not evaluate whisper until a video is transcribed.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const mod = require('@/import/transcribe') as typeof import('@/import/transcribe');
+  return mod.transcribeVideo(...args);
+}
 
 export type AutoImportPayload = {
   url?: string;
