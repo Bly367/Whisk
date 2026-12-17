@@ -2,12 +2,14 @@ appId: app.whisk.mobile
 name: import-share
 ---
 - launchApp
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-home
     timeout: 120000
 # Closest substitute for the OS share sheet: verify injector deep link → sharePayloadStore → /import/share.
 - openLink: whisk://verify/share
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-import-share

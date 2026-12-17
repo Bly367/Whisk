@@ -1,0 +1,8 @@
+appId: app.whisk.mobile
+---
+# iOS Simulator asks "Open in Whisk?" for whisk:// links. The sheet hides screen ids.
+- runFlow:
+    when:
+      visible: Open in
+    commands:
+      - tapOn: Open

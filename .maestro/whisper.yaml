@@ -2,11 +2,13 @@ appId: app.whisk.mobile
 name: whisper
 ---
 - launchApp
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-home
     timeout: 120000
 - openLink: whisk://verify/whisper
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-verify-whisper

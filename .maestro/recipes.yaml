@@ -2,6 +2,7 @@ appId: app.whisk.mobile
 name: recipes
 ---
 - launchApp
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-home

@@ -2,6 +2,7 @@ appId: app.whisk.mobile
 name: import-manual
 ---
 - launchApp
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-home
@@ -27,6 +28,11 @@ name: import-manual
 - tapOn:
     id: manual-steps
 - inputText: "1. Simmer\n2. Serve"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: manual-continue
+    direction: DOWN
 - tapOn:
     id: manual-continue
 - extendedWaitUntil:

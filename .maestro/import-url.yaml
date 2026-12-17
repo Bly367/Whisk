@@ -2,6 +2,7 @@ appId: app.whisk.mobile
 name: import-url
 ---
 - launchApp
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-home
@@ -29,6 +30,11 @@ name: import-url
 - tapOn:
     id: import-paste-input
 - inputText: "Simple Pasta\n\nIngredients:\n1 lb pasta\n2 tbsp olive oil\n3 cloves garlic\n\nInstructions:\n1. Boil pasta\n2. Saute garlic in oil\n3. Toss and serve"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: import-url-submit
+    direction: DOWN
 - tapOn:
     id: import-url-submit
 - extendedWaitUntil:

@@ -3,6 +3,7 @@ name: home
 ---
 - launchApp:
     clearState: true
+- runFlow: dismiss-open-link.yaml
 - extendedWaitUntil:
     visible:
       id: screen-home
