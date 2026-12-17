@@ -18,12 +18,12 @@ const lines = fs.existsSync(summaryPath)
 const flows = lines.map((line) => JSON.parse(line));
 
 const buildTimings = {
-  coldBuildSeconds: numEnv('IOS_VERIFY_COLD_BUILD_SECONDS'),
-  warmBuildSeconds: numEnv('IOS_VERIFY_WARM_BUILD_SECONDS'),
-  totalJobSeconds: numEnv('IOS_VERIFY_TOTAL_SECONDS'),
-  prebuildSeconds: numEnv('IOS_VERIFY_PREBUILD_SECONDS'),
-  podSeconds: numEnv('IOS_VERIFY_POD_SECONDS'),
-  xcodebuildSeconds: numEnv('IOS_VERIFY_XCODEBUILD_SECONDS'),
+  coldBuildSeconds: num(process.env.IOS_VERIFY_COLD_BUILD_SECONDS),
+  warmBuildSeconds: num(process.env.IOS_VERIFY_WARM_BUILD_SECONDS),
+  totalJobSeconds: num(process.env.IOS_VERIFY_TOTAL_SECONDS),
+  prebuildSeconds: num(process.env.IOS_VERIFY_PREBUILD_SECONDS),
+  podSeconds: num(process.env.IOS_VERIFY_POD_SECONDS),
+  xcodebuildSeconds: num(process.env.IOS_VERIFY_XCODEBUILD_SECONDS),
 };
 
 const anyFail = flows.some((f) => f.status !== 'pass');
@@ -54,8 +54,7 @@ fs.writeFileSync(
 );
 console.log(md.join('\n'));
 
-function numEnv(name) {
-  const raw = process.env[name];
+function num(raw) {
   if (raw == null || raw === '') return null;
   const n = Number(raw);
   return Number.isFinite(n) ? n : null;
