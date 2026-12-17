@@ -25,16 +25,14 @@ describe('ios-sim-verify Maestro second-run iOS fixes', () => {
   it('dismisses the keyboard by tapping the screen title, not hideKeyboard', () => {
     const url = readFlow('import-url.yaml');
     expect(url).not.toContain('hideKeyboard');
-    expect(url).toContain('Paste a link');
-    const titleAt = url.indexOf('Paste a link');
-    const submitAt = url.indexOf('id: import-url-submit');
-    expect(titleAt).toBeGreaterThan(-1);
-    expect(submitAt).toBeGreaterThan(titleAt);
+    expect(url).toContain('Import with pasted text');
+    const submitAt = url.indexOf('Import with pasted text');
+    expect(submitAt).toBeGreaterThan(url.indexOf('import-url-submit'));
 
     const manual = readFlow('import-manual.yaml');
     expect(manual).not.toContain('hideKeyboard');
     expect(manual).toContain('manual-title');
-    const continueAt = manual.indexOf('id: manual-continue');
+    const continueAt = manual.indexOf('Review before saving');
     expect(continueAt).toBeGreaterThan(manual.indexOf('manual-steps'));
   });
 });

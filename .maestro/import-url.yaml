@@ -30,15 +30,16 @@ name: import-url
 - tapOn:
     id: import-paste-input
 - inputText: "Simple Pasta\n\nIngredients:\n1 lb pasta\n2 tbsp olive oil\n3 cloves garlic\n\nInstructions:\n1. Boil pasta\n2. Saute garlic in oil\n3. Toss and serve"
-# Tap the title to drop focus on the iOS multiline paste field.
-- tapOn: Paste a link
+# Scroll the submit control fully above the keyboard, then tap its label.
+- swipe:
+    direction: UP
 - scrollUntilVisible:
     element:
       id: import-url-submit
     direction: DOWN
     centerElement: true
-- tapOn:
-    id: import-url-submit
+    visibilityPercentage: 100
+- tapOn: Import with pasted text
 - extendedWaitUntil:
     visible:
       id: screen-import-preview

@@ -28,7 +28,7 @@ describe('ios-sim-verify third-run fixes', () => {
     const url = read('.maestro/import-url.yaml');
     expect(url).toMatch(/centerElement:\s*true/);
     const centerAt = url.indexOf('centerElement');
-    const tapAt = url.lastIndexOf('import-url-submit');
+    const tapAt = url.indexOf('Import with pasted text');
     expect(tapAt).toBeGreaterThan(centerAt);
   });
 

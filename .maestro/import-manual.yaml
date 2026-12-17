@@ -30,18 +30,24 @@ name: import-manual
 - tapOn:
     id: manual-ingredients
 - inputText: "1 cup broth\n1 onion"
+- scrollUntilVisible:
+    element:
+      id: manual-steps
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
 - tapOn:
     id: manual-steps
 - inputText: "1. Simmer\n2. Serve"
-# Tap the title to drop focus on the iOS multiline fields.
-- tapOn: Create manually
+- swipe:
+    direction: UP
 - scrollUntilVisible:
     element:
       id: manual-continue
     direction: DOWN
     centerElement: true
-- tapOn:
-    id: manual-continue
+    visibilityPercentage: 100
+- tapOn: Review before saving
 - extendedWaitUntil:
     visible:
       id: screen-import-preview

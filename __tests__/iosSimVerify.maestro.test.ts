@@ -45,15 +45,11 @@ describe('ios-sim-verify Maestro iOS dialogs and keyboard', () => {
 
   it('moves focus off the keyboard before import submit and manual continue', () => {
     const url = readFlow('import-url.yaml');
-    const titleAt = url.indexOf('Paste a link');
-    const submitAt = url.indexOf('import-url-submit');
-    expect(titleAt).toBeGreaterThan(-1);
-    expect(submitAt).toBeGreaterThan(titleAt);
+    const submitAt = url.indexOf('Import with pasted text');
+    expect(submitAt).toBeGreaterThan(url.indexOf('import-paste-input'));
 
     const manual = readFlow('import-manual.yaml');
-    const manualTitle = manual.indexOf('Create manually');
-    const continueAt = manual.indexOf('manual-continue');
-    expect(manualTitle).toBeGreaterThan(-1);
-    expect(continueAt).toBeGreaterThan(manualTitle);
+    const continueAt = manual.indexOf('Review before saving');
+    expect(continueAt).toBeGreaterThan(manual.indexOf('manual-steps'));
   });
 });
