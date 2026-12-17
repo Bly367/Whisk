@@ -1,10 +1,10 @@
 import { createId, nowIso } from '@/data/util';
 import type { ImportDraft } from '@/import/types';
 import { parseIngredientLine } from '@/import/parse/ingredients';
+import { NUMBER_WORDS } from '@/import/parse/numberWords';
 
 const IMPERATIVE = /^(?:add|bake|boil|bring|chop|combine|cook|crack|dice|drizzle|finish|flip|fold|heat|make|melt|mix(?:\s+in)?|pat|place|pour(?:\s+in)?|preheat|reduce|season|serve|simmer|slice|stir(?:\s+in)?|toss|whisk(?:\s+in)?|blend|let|sear|chill|scoop|spoon|put|get|grab|throw|drain|cut|fry|air fry|roast|grill|sprinkle|top|garnish|transfer|cover|remove|brown|knead|roll|shape|marinate|adding|start)\b/i;
 const FILLER = /^(hey guys|follow for more|comment recipe|comment RECIPE|like and subscribe)[!. ]*$/i;
-const NUMBER_WORDS: Record<string, string> = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12' };
 const NUMBER = '(?:\\d+(?:\\s+and\\s+\\d+\\/\\d+)?(?:\\.\\d+)?|\\d+\\s*(?:to|[-–])\\s*\\d+|\\d+\\/\\d+|a\\s+(?:quarter|half)|half\\s+a|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|quarter)';
 const UNIT = '(?:cups?|tbsp|tablespoons?|tsp|teaspoons?|ounces?|oz|pounds?|lbs?|grams?|g|kg|ml|l|cloves?|pinch(?:es)?|cans?|handful|breasts?|sticks?|bunch(?:es)?|sprigs?|slices?|fillets?)';
 const HEAD_JUNK = /^(?:minutes?|seconds?|degrees?|pan|skillet|bowl|sheet|tray|lid|oven|spoon)\b/i;

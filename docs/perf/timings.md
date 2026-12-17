@@ -97,3 +97,18 @@ Harness medians matched Baseline within 1 ms (share 1 ms, mocked Whisper 50 ms, 
 | grocery.list 200           | 0.192 ms | 0.183 ms |   ~1.0× |
 
 100× was not reached. Floors: [`floor.md`](./floor.md).
+
+## Run 2026-12-17 (`cursor/shrink-lean-bd0e`)
+
+Same machine. `npm run timing -- --skip-web` after deletions. Web verification was a separate Playwright drive (screenshots), not a second cold-start sample.
+
+| Step | Speed PR | Shrink |
+| --- | ---: | ---: |
+| typecheck | 4067 ms | 3770 ms |
+| Jest full | 3276 ms | 3100 ms |
+| Metro web export | 2554 ms | 2920 ms |
+| share.extract median | 1 ms | 1 ms |
+| mocked Whisper cached | 50 ms | 51 ms |
+| sqlite.recipes.list | 1 ms | 1 ms |
+
+No claimed speedup. Shrink is size hygiene. iOS unverified.

@@ -1,4 +1,5 @@
 import { parseIngredientLine } from '@/import/parse/ingredients';
+import { NUMBER_WORDS } from '@/import/parse/numberWords';
 import type { CookStep, IngredientInput } from '@/data/contracts';
 
 export type CleanCaptionResult = {
@@ -16,8 +17,6 @@ const QUANTITY = /^(?:\d+(?:\s+\d+\/\d+|\s*(?:to|[–-])\s*\d+|\/\d+|\.\d+)?(?:g
 const MEASUREMENT = /\b(?:cups?|tbsp|tablespoons?|tsp|teaspoons?|oz|ounces?|lb|lbs?|pounds?|g|kg|ml|l|cloves?|cans?|sticks?|bunch(?:es)?|sprigs?|slices?|fillets?|stalks?|rind)\b/i;
 const STEP = /^(?:(?:then|next|finally)\s+)?(?:add|air fry|bake|boil|bring|chop|combine|cook|crack|dice|drizzle|finish|flip|fold|heat|make|marinate|melt|mix|pat|place|pour|preheat|reduce|remove|roast|season|serve|simmer|slice|stir|toss|whisk|blend|let|sear|sprinkle|top|garnish|transfer|cover|brown|knead|roll|shape)\b/i;
 const LEADING_SOCIAL_ADJECTIVE = /^(?:fresh|unsalted|dried|low[- ]sodium|grated|chopped|diced|minced|sliced|cubed)\s+/i;
-const NUMBER_WORDS: Record<string, string> = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12' };
-
 function decodeEntities(value: string): string {
   return value
     .replace(/&quot;/gi, '"')
