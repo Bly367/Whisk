@@ -44,8 +44,13 @@ echo 'export NODE_BINARY='"$(command -v node)" >>ios/.xcode.env.local
 pushd ios >/dev/null
 time_step pod pod install
 
-SCHEME="$(xcodebuild -list -json | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const j=JSON.parse(d);console.log(j.workspace?.schemes?.[0]||j.project?.schemes?.[0]||'Whisk')}")"
 WORKSPACE="$(ls -1 *.xcworkspace 2>/dev/null | head -1)"
+SCHEME="$(basename "$WORKSPACE" .xcworkspace)"
+if [[ -z "$WORKSPACE" || -z "$SCHEME" ]]; then
+  echo "No .xcworkspace after pod install" >&2
+  ls -la >&2
+  exit 1
+fi
 echo "Building scheme=${SCHEME} workspace=${WORKSPACE}"
 
 time_step xcodebuild xcodebuild \
