@@ -36,6 +36,7 @@ name: import-url
     element:
       id: import-url-submit
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: import-url-submit
 - extendedWaitUntil:

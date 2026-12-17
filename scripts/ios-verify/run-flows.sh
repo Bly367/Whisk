@@ -27,6 +27,11 @@ for name in "${FLOWS[@]}"; do
   flow="${FLOWS_DIR}/${name}.yaml"
   flow_log="${OUT}/flows/${name}.log"
   echo "::group::Maestro flow ${name}"
+  # home.yaml clearState wipes Documents, including the model copied at boot.
+  if [[ "$name" == "whisper" ]]; then
+    "${ROOT}/scripts/ios-verify/inject-whisper-model.sh" \
+      "${WHISPER_MODEL_CACHE:-$ROOT/.cache/whisper-models}/ggml-tiny.en.bin"
+  fi
   start=$(date +%s)
   set +e
   (

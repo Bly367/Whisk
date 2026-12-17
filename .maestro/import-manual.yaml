@@ -13,6 +13,11 @@ name: import-manual
     visible:
       id: screen-add
     timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: add-source-manual
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: add-source-manual
 - extendedWaitUntil:
@@ -34,6 +39,7 @@ name: import-manual
     element:
       id: manual-continue
     direction: DOWN
+    centerElement: true
 - tapOn:
     id: manual-continue
 - extendedWaitUntil:
