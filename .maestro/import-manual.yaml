@@ -47,6 +47,8 @@ name: import-manual
     direction: DOWN
     centerElement: true
     visibilityPercentage: 100
+- swipe:
+    direction: DOWN
 - tapOn: Review before saving
 - extendedWaitUntil:
     visible:

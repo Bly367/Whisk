@@ -39,6 +39,8 @@ name: import-url
     direction: DOWN
     centerElement: true
     visibilityPercentage: 100
+- swipe:
+    direction: DOWN
 - tapOn: Import with pasted text
 - extendedWaitUntil:
     visible:

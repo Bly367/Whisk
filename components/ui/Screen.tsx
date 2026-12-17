@@ -46,10 +46,11 @@ export function Screen({
       {...rest}
     >
       {scroll ? (
-        <ScrollView
-          contentContainerStyle={[styles.content, style]}
-          keyboardShouldPersistTaps="handled"
-        >
+            <ScrollView
+              contentContainerStyle={[styles.content, style]}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+            >
           {body}
         </ScrollView>
       ) : (
