@@ -22,6 +22,9 @@ jobs:
   # macos-15 tops out at Xcode 26.3, which fails ExpoModulesJSI. Keep the job
   # so a queued macos-26 run has a second label, but it is not a passing path.
   macos-15:
+    # Soft-fail: Xcode on macos-15 is below 26.6 and cannot compile Whisk.
+    # Keep the label for queue fallback; do not redden the commit check.
+    continue-on-error: true
     uses: ./.github/workflows/ios-sim-verify-runner.yml
     with:
       runner: macos-15

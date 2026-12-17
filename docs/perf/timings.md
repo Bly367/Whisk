@@ -119,24 +119,33 @@ Machine: GitHub Actions pinned `macos-15` or `macos-26` (whichever acquires a ru
 
 ### Manual simulator pass (reference)
 
-A careful human pass of the same nine flows on a local Mac simulator historically takes ~15–25 minutes including a cold `expo prebuild` + `xcodebuild` when DerivedData is empty, or ~5–8 minutes when the app is already installed and only Maestro is re-run. Exact wall times from this agent will be filled from the first green `ios-sim-verify` artifact `timings.json`.
+A careful human pass of the same nine flows on a local Mac simulator historically takes ~15–25 minutes including a cold `expo prebuild` + `xcodebuild` when DerivedData is empty, or ~5–8 minutes when the app is already installed and only Maestro is re-run.
 
-### Automated job (fill from artifact)
+### Automated job (run [50147242396](https://github.com/Bly367/Whisk/actions/runs/50147242396), `macos-26`, Xcode 26.6, iPhone 17 / iOS 26.2)
 
-| Step | Seconds (first green run) |
+| Step | Seconds |
 | --- | ---: |
-| cold build (`IOS_VERIFY_COLD_BUILD_SECONDS`) | _pending CI_ |
-| warm build (`IOS_VERIFY_WARM_BUILD_SECONDS`) | _pending CI_ |
-| total job (`IOS_VERIFY_TOTAL_SECONDS`) | _pending CI_ |
-| Maestro home | _pending_ |
-| Maestro recipes | _pending_ |
-| Maestro add | _pending_ |
-| Maestro plan | _pending_ |
-| Maestro shop | _pending_ |
-| Maestro import-url | _pending_ |
-| Maestro import-share | _pending_ |
-| Maestro import-manual | _pending_ |
-| Maestro whisper | _pending_ |
+| cold build | 1185 |
+| warm build | _not measured this run_ |
+| prebuild | 3 |
+| pod install | 71 |
+| xcodebuild | 1111 |
+| Maestro flows (sum) | 988 |
+| macos-26 job wall (boot→complete) | ~2826 |
+
+| Flow | Status | Seconds |
+| --- | --- | ---: |
+| home | pass | 112 |
+| recipes | pass | 63 |
+| add | pass | 60 |
+| plan | pass | 91 |
+| shop | pass | 83 |
+| import-url | pass | 134 |
+| import-share | pass | 128 |
+| import-manual | pass | 184 |
+| whisper | pass | 133 |
+
+Whisper transcribed the JFK fixture on-device; no ConcurrentFunctionDefinition / Operation Stopped error on this path.
 
 ### Agent token cost
 
@@ -145,5 +154,7 @@ A careful human pass of the same nine flows on a local Mac simulator historicall
 | `gh run watch` + read PR comment / `summary.md` | ~2–8k |
 | Download artifact + open failing screenshots only | ~10–30k |
 | Iterative local simulator driving | 100k+ |
+
+Compared to this agent’s multi-iteration CI debug loop (hundreds of thousands of tokens across failed harness runs), reading a green `summary.md` is orders of magnitude cheaper.
 
 Floor for unreachable surfaces: [`ios-verify-floor.md`](./ios-verify-floor.md).
