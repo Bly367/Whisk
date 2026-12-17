@@ -5,10 +5,7 @@ import {
   shouldApplyRemoteGroceryWrite,
   type GroceryConflictCandidate,
 } from '@/data/sync/groceryConflict';
-import {
-  HouseholdAuthzError,
-  type HouseholdCollaboration,
-} from '@/features/household/collaboration';
+import type { HouseholdCollaboration } from '@/features/household/collaboration';
 
 export type GroceryRealtimeItemPayload = {
   id: string;
@@ -341,10 +338,3 @@ export function createGroceryRealtimeHub(deps: HubDeps) {
 }
 
 export type GroceryRealtimeHub = ReturnType<typeof createGroceryRealtimeHub>;
-
-/** @internal exhaustiveness helper for callers */
-export function assertNeverHouseholdAuthz(error: unknown): asserts error is HouseholdAuthzError {
-  if (!(error instanceof HouseholdAuthzError)) {
-    throw error;
-  }
-}
