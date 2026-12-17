@@ -1,0 +1,180 @@
+{
+  "generatedAt": "2026-12-17T07:39:08.353Z",
+  "machine": {
+    "uname": "Linux 6.12.115+ x86_64",
+    "platform": "linux",
+    "hostname": "cursor",
+    "node": "v22.24.0",
+    "npm": "10.9.9",
+    "cpuModel": "Intel(R) Xeon(R) Processor",
+    "cpuCount": 4,
+    "memTotalBytes": 16780607488,
+    "memTotalGiB": 15.63
+  },
+  "install": {
+    "skipped": true,
+    "reason": "node_modules already present; install timing skipped",
+    "durationMs": 0
+  },
+  "typecheckMs": 4690.897154000006,
+  "jestMs": 7330.880143999937,
+  "metroExportMs": 19565.929640999995,
+  "hotPathBenchMs": 3112.12697699992,
+  "hotPaths": [
+    {
+      "name": "share.extract_canonicalize_detect",
+      "unit": "ms",
+      "iterations": 200,
+      "min": 0,
+      "median": 1,
+      "p95": 2,
+      "mean": 0.91,
+      "notes": "extractUrl + canonicalizeUrl + detectSource over 4 share-like inputs"
+    },
+    {
+      "name": "share.draftFromPastedText",
+      "unit": "ms",
+      "iterations": 80,
+      "min": 0,
+      "median": 0,
+      "p95": 1,
+      "mean": 0.163
+    },
+    {
+      "name": "share.cleanSocialCaption",
+      "unit": "ms",
+      "iterations": 80,
+      "min": 0,
+      "median": 0,
+      "p95": 1,
+      "mean": 0.375
+    },
+    {
+      "name": "audio.extractAudioFromVideo",
+      "unit": "ms",
+      "iterations": 40,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "mean": 0.05,
+      "notes": "jest maps whisk-audio to __mocks__/whisk-audio.ts"
+    },
+    {
+      "name": "whisper.transcribeAudio.first",
+      "unit": "ms",
+      "iterations": 8,
+      "min": 50,
+      "median": 51,
+      "p95": 52,
+      "mean": 50.75,
+      "notes": "Includes mock initWhisper; FileSystem reports model already present"
+    },
+    {
+      "name": "whisper.transcribeAudio.cached",
+      "unit": "ms",
+      "iterations": 8,
+      "min": 50,
+      "median": 50,
+      "p95": 51,
+      "mean": 50.25,
+      "notes": "Second call in-process reuses cached Whisper context"
+    },
+    {
+      "name": "whisper.checkWhisperModelStatus",
+      "unit": "ms",
+      "iterations": 40,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "mean": 0.025
+    },
+    {
+      "name": "sqlite.recipes.list",
+      "unit": "ms",
+      "iterations": 60,
+      "min": 0,
+      "median": 1,
+      "p95": 2,
+      "mean": 0.767,
+      "notes": "80 recipes with ingredients; batched list query"
+    },
+    {
+      "name": "sqlite.recipes.list.search",
+      "unit": "ms",
+      "iterations": 60,
+      "min": 0,
+      "median": 0,
+      "p95": 1,
+      "mean": 0.45
+    },
+    {
+      "name": "sqlite.recipes.getById",
+      "unit": "ms",
+      "iterations": 80,
+      "min": 0,
+      "median": 0,
+      "p95": 1,
+      "mean": 0.087
+    },
+    {
+      "name": "sqlite.grocery.getById",
+      "unit": "ms",
+      "iterations": 60,
+      "min": 0,
+      "median": 0,
+      "p95": 1,
+      "mean": 0.167,
+      "notes": "40 items hydrated"
+    },
+    {
+      "name": "sqlite.mealPlans.getById",
+      "unit": "ms",
+      "iterations": 60,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "mean": 0.05
+    },
+    {
+      "name": "list.applyLibraryFilters",
+      "unit": "ms",
+      "iterations": 80,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "mean": 0.037,
+      "notes": "120 listed recipes filtered as the Recipes tab does before render"
+    },
+    {
+      "name": "list.groupGroceryItems",
+      "unit": "ms",
+      "iterations": 80,
+      "min": 0,
+      "median": 0,
+      "p95": 0,
+      "mean": 0.113
+    }
+  ],
+  "web": {
+    "url": "http://127.0.0.1:8081",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "coldStart": {
+      "firstMeaningfulPaintMs": 1982,
+      "domContentLoadedMs": 1490.5,
+      "loadEventMs": 1492.8250000000698,
+      "firstContentfulPaintMs": 1906.6850000000559
+    },
+    "listRenderMs": 169,
+    "consoleErrors": [
+      "WebSocket connection to 'ws://127.0.0.1:8081/hot' failed: Error in connection establishment: net::ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS",
+      "WebSocket connection to 'ws://127.0.0.1:8081/message' failed: Error in connection establishment: net::ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS",
+      "WebSocket connection to 'ws://127.0.0.1:8081/expo-dev-plugins/broadcast' failed: Error in connection establishment: net::ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS"
+    ],
+    "screenshots": null,
+    "iosVerified": false,
+    "note": "Linux Expo web + Playwright. iOS simulator/device not available."
+  }
+}

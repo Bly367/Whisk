@@ -22,6 +22,12 @@ android/
 # Tests / coverage
 coverage/
 
+# Timing harness outputs (commit docs/perf/timings.md + results/baseline.json)
+scripts/timing/results/latest.json
+scripts/timing/results/hotpaths.json
+scripts/timing/results/web.json
+dist-timing/
+
 # Debug / OS
 npm-debug.*
 yarn-debug.*
