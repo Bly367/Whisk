@@ -170,8 +170,9 @@ async function withExpoWeb(fn) {
 }
 
 async function ensurePlaywright() {
+  const specifier = 'playwright';
   try {
-    await import('playwright');
+    await import(specifier);
     return;
   } catch {
     console.log('Installing Playwright locally (not saved to package.json)…');

@@ -20,11 +20,12 @@ function arg(name, fallback) {
 }
 
 async function loadPlaywright() {
+  const specifier = 'playwright';
   try {
-    return await import('playwright');
+    return await import(specifier);
   } catch {
     try {
-      return require('playwright');
+      return require(specifier);
     } catch {
       throw new Error(
         'Playwright is not installed. Run: npm install --no-save playwright && npx playwright install chromium',
