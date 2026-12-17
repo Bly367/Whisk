@@ -36,7 +36,8 @@ jobs:
 
   macos-26-retry:
     needs: macos-26
-    if: ${{ needs.macos-26.result != 'success' }}
+    # cancelled (queue timeout) skips dependents unless always() is set
+    if: ${{ always() && needs.macos-26.result != 'success' }}
     uses: ./.github/workflows/ios-sim-verify-runner.yml
     with:
       runner: macos-26
