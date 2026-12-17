@@ -25,10 +25,11 @@ jobs:
       runner: macos-15
       force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
 
-  macos-14:
+  # macos-14 was retired 2026-11-02. macos-26 is the live pinned fallback.
+  macos-26:
     uses: ./.github/workflows/ios-sim-verify-runner.yml
     with:
-      runner: macos-14
+      runner: macos-26
       force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
 
   queue-watchdog:
@@ -51,7 +52,7 @@ jobs:
                 repo,
                 run_id: runId,
               });
-              return data.jobs.filter((j) => /macos-15|macos-14/.test(j.name));
+              return data.jobs.filter((j) => /macos-15|macos-26/.test(j.name));
             };
 
             const cancelJob = async (job) => {
@@ -92,11 +93,11 @@ jobs:
               await cancelJob(job);
             }
             if (started.length === 0 && queued.length > 0) {
-              core.warning('No Mac runner acquired within 10 minutes on macos-15 or macos-14');
+              core.warning('No Mac runner acquired within 10 minutes on macos-15 or macos-26');
             }
 
   ios-sim-verify:
-    needs: [macos-15, macos-14, queue-watchdog]
+    needs: [macos-15, macos-26, queue-watchdog]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -114,7 +115,7 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/ios-sim-verify
           winner=""
-          for label in macos-15 macos-14; do
+          for label in macos-26 macos-15; do
             dir="artifacts/ios-sim-verify-${label}"
             if [ -f "$dir/summary.jsonl" ] && ! grep -q '"status":"fail"' "$dir/summary.jsonl"; then
               winner="$label"
@@ -123,7 +124,7 @@ jobs:
             fi
           done
           if [ -z "$winner" ]; then
-            for label in macos-15 macos-14; do
+            for label in macos-26 macos-15; do
               dir="artifacts/ios-sim-verify-${label}"
               if [ -d "$dir" ]; then
                 winner="$label"
@@ -189,9 +190,9 @@ jobs:
       - name: Require one green Mac verify
         run: |
           set -euo pipefail
-          if [ "${{ needs.macos-15.result }}" = "success" ] || [ "${{ needs.macos-14.result }}" = "success" ]; then
+          if [ "${{ needs.macos-15.result }}" = "success" ] || [ "${{ needs.macos-26.result }}" = "success" ]; then
             echo "At least one pinned Mac runner completed Maestro flows"
             exit 0
           fi
-          echo "Neither macos-15 (${{ needs.macos-15.result }}) nor macos-14 (${{ needs.macos-14.result }}) passed"
+          echo "Neither macos-15 (${{ needs.macos-15.result }}) nor macos-26 (${{ needs.macos-26.result }}) passed"
           exit 1

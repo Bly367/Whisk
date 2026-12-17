@@ -2,7 +2,7 @@
 
 What the `ios-sim-verify` GitHub Action **cannot** prove, with evidence and the closest automated substitute we ship. Do not treat a green CI run as coverage for these rows.
 
-Recorded while building `cursor/ios-sim-verify-bd0e` against Apple Simulator + Maestro on pinned `macos-15` / `macos-14` runners.
+Recorded while building `cursor/ios-sim-verify-bd0e` against Apple Simulator + Maestro on pinned `macos-15` / `macos-26` runners (`macos-14` retired 2026-11-02).
 
 ## Method
 

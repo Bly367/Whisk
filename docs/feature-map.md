@@ -2,7 +2,7 @@
 
 User-facing features, entry files, and how to verify them.
 
-**Preferred proof:** GitHub Actions workflow [`ios-sim-verify`](../.github/workflows/ios-sim-verify.yml) on pinned `macos-15` / `macos-14` (real iOS Simulator + Maestro). Agents trigger it with `gh workflow run ios-sim-verify.yml` and read `summary.md` from the `ios-sim-verify` artifact — Brian does not run the simulator.
+**Preferred proof:** GitHub Actions workflow [`ios-sim-verify`](../.github/workflows/ios-sim-verify.yml) on pinned `macos-15` / `macos-26` (real iOS Simulator + Maestro). Agents trigger it with `gh workflow run ios-sim-verify.yml` and read `summary.md` from the `ios-sim-verify` artifact — Brian does not run the simulator.
 
 **Linux fallback:** Expo web + Playwright (`scripts/timing/web.mjs`). Native OCR, share extension, IAP, and Whisper are **not** proven by web; use the latest green `ios-sim-verify` run or see [`docs/perf/ios-verify-floor.md`](./perf/ios-verify-floor.md) for hard limits.
 

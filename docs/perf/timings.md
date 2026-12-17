@@ -115,7 +115,7 @@ No claimed speedup. Shrink is size hygiene. iOS unverified.
 
 ## Run 2026-12-17 (`cursor/ios-sim-verify-bd0e`) — iOS Simulator CI
 
-Machine: GitHub Actions pinned `macos-15` or `macos-14` (whichever acquires a runner first; see workflow logs for Xcode / hardware). Proof channel: workflow `ios-sim-verify` (Maestro + `xcrun simctl`). Agents read CI results instead of driving a local simulator.
+Machine: GitHub Actions pinned `macos-15` or `macos-26` (whichever acquires a runner first; see workflow logs for Xcode / hardware). Proof channel: workflow `ios-sim-verify` (Maestro + `xcrun simctl`). Agents read CI results instead of driving a local simulator.
 
 ### Manual simulator pass (reference)
 
