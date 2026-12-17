@@ -44,9 +44,10 @@ echo 'export NODE_BINARY='"$(command -v node)" >>ios/.xcode.env.local
 pushd ios >/dev/null
 time_step pod pod install
 
-WORKSPACE="$(ls -1 *.xcworkspace 2>/dev/null | head -1)"
-SCHEME="$(basename "$WORKSPACE" .xcworkspace)"
-if [[ -z "$WORKSPACE" || -z "$SCHEME" ]]; then
+# xcworkspace is a directory; list the bundle itself, not its contents.
+WORKSPACE="$(find . -maxdepth 1 -type d -name '*.xcworkspace' | head -1 | sed 's|^\./||')"
+SCHEME="$(basename "${WORKSPACE%.xcworkspace}")"
+if [[ -z "$WORKSPACE" || -z "$SCHEME" || ! -d "$WORKSPACE" ]]; then
   echo "No .xcworkspace after pod install" >&2
   ls -la >&2
   exit 1
