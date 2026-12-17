@@ -64,22 +64,29 @@ export function applyPantryAwareSearch(
 ): PantryAwareRecipe[] {
   const pantryNames = activePantryNames(pantrySources);
 
+  if (mode === 'off') {
+    return recipes.map((recipe) => ({
+      ...recipe,
+      pantryCoverage: {
+        matchedCount: 0,
+        totalIngredients: recipe.ingredientNames.length,
+        ratio: 0,
+        matchedNames: [],
+        missingNames: [],
+      },
+      pantryLabel: null,
+    }));
+  }
+
   const annotated: PantryAwareRecipe[] = recipes.map((recipe) => {
     const pantryCoverage = scorePantryCoverage(recipe.ingredientNames, pantryNames);
-    const pantryLabel =
-      mode === 'off' || pantryNames.length === 0
-        ? null
-        : formatPantryCoverageLabel(pantryCoverage);
+    const pantryLabel = pantryNames.length === 0 ? null : formatPantryCoverageLabel(pantryCoverage);
     return {
       ...recipe,
       pantryCoverage,
       pantryLabel,
     };
   });
-
-  if (mode === 'off') {
-    return annotated;
-  }
 
   if (pantryNames.length === 0) {
     // Empty pantry: do not silently pretend coverage exists.

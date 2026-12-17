@@ -67,9 +67,12 @@ export function buildGroceryPreviewFromPlan(
     return null;
   }
 
+  const recipesById = new Map(
+    repos.recipes.getByIds(recipeIds).map((recipe) => [recipe.id, recipe]),
+  );
   const lines: GrocerySourceLine[] = [];
   for (const recipeId of recipeIds) {
-    const recipe = repos.recipes.getById(recipeId);
+    const recipe = recipesById.get(recipeId);
     if (!recipe) continue;
     const occurrences = occurrenceCounts.get(recipeId) ?? 1;
     for (const ingredient of recipe.ingredients) {

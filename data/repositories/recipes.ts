@@ -66,6 +66,56 @@ function hydrate(db: DbClient, row: RecipeRow): RecipeWithIngredients {
   };
 }
 
+function placeholders(count: number): string {
+  return Array.from({ length: count }, () => '?').join(',');
+}
+
+function loadIngredientsByRecipe(
+  db: DbClient,
+  recipeIds: string[],
+): Map<string, ReturnType<typeof mapIngredient>[]> {
+  const byRecipe = new Map<string, ReturnType<typeof mapIngredient>[]>();
+  if (recipeIds.length === 0) return byRecipe;
+  const rows = db.all<IngredientRow>(
+    `SELECT * FROM ingredients WHERE recipe_id IN (${placeholders(recipeIds.length)})
+     ORDER BY recipe_id ASC, position ASC, name ASC`,
+    recipeIds,
+  );
+  for (const row of rows) {
+    const mapped = mapIngredient(row);
+    const list = byRecipe.get(row.recipe_id);
+    if (list) list.push(mapped);
+    else byRecipe.set(row.recipe_id, [mapped]);
+  }
+  return byRecipe;
+}
+
+function loadTagIdsByRecipe(db: DbClient, recipeIds: string[]): Map<string, string[]> {
+  const byRecipe = new Map<string, string[]>();
+  if (recipeIds.length === 0) return byRecipe;
+  const rows = db.all<{ recipe_id: string; tag_id: string }>(
+    `SELECT recipe_id, tag_id FROM recipe_tags WHERE recipe_id IN (${placeholders(recipeIds.length)})`,
+    recipeIds,
+  );
+  for (const row of rows) {
+    const list = byRecipe.get(row.recipe_id);
+    if (list) list.push(row.tag_id);
+    else byRecipe.set(row.recipe_id, [row.tag_id]);
+  }
+  return byRecipe;
+}
+
+function hydrateMany(db: DbClient, rows: RecipeRow[]): RecipeWithIngredients[] {
+  const ids = rows.map((row) => row.id);
+  const ingredients = loadIngredientsByRecipe(db, ids);
+  const tagIds = loadTagIdsByRecipe(db, ids);
+  return rows.map((row) => ({
+    ...mapRecipe(row),
+    ingredients: ingredients.get(row.id) ?? [],
+    tagIds: tagIds.get(row.id) ?? [],
+  }));
+}
+
 function sortClause(sort: RecipeListQuery['sort']): string {
   switch (sort) {
     case 'oldest':
@@ -140,7 +190,7 @@ export function createRecipeRepository(db: DbClient) {
       }
     },
 
-    getById(id: string, options?: { includeDeleted?: boolean }): RecipeWithIngredients | null {
+        getById(id: string, options?: { includeDeleted?: boolean }): RecipeWithIngredients | null {
       const row = db.get<RecipeRow>(
         options?.includeDeleted
           ? `SELECT * FROM recipes WHERE id = ?`
@@ -148,6 +198,23 @@ export function createRecipeRepository(db: DbClient) {
         [id],
       );
       return row ? hydrate(db, row) : null;
+    },
+
+    /** Batch hydrate. Result order follows `ids`; missing/deleted recipes are omitted. */
+    getByIds(ids: string[]): RecipeWithIngredients[] {
+      if (ids.length === 0) return [];
+      const unique = [...new Set(ids)];
+      const rows = db.all<RecipeRow>(
+        `SELECT * FROM recipes WHERE id IN (${placeholders(unique.length)}) AND deleted_at IS NULL`,
+        unique,
+      );
+      const byId = new Map(hydrateMany(db, rows).map((recipe) => [recipe.id, recipe]));
+      const ordered: RecipeWithIngredients[] = [];
+      for (const id of ids) {
+        const recipe = byId.get(id);
+        if (recipe) ordered.push(recipe);
+      }
+      return ordered;
     },
 
     update(id: string, input: RecipeUpdateInput): RecipeWithIngredients {

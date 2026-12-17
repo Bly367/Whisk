@@ -8,7 +8,9 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { createId, nowIso } from '@/data/util';
 import { radius, spacing } from '@/constants/tokens';
-import { parseIngredientLine, useImportSessionStore, type ImportDraft } from '@/import';
+import { parseIngredientLine } from '@/import/parse/ingredients';
+import { useImportSessionStore } from '@/import/sessionStore';
+import type { ImportDraft } from '@/import/types';
 import { useTheme } from '@/theme/ThemeProvider';
 
 /**

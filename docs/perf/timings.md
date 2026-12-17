@@ -65,3 +65,35 @@ Recorded 2026-12-17 on branch `cursor/perf-timing-verify-bd0e` via `npm run timi
 ## Later runs
 
 Append a new `## Run YYYY-MM-DD (branch)` section with the same tables. Do not edit the Baseline numbers.
+
+## Run 2026-12-17 (`cursor/perf-speed-floor-bd0e`)
+
+Same machine as Baseline. `npm run timing` after the speed changes. Metro export and the first web cold start in the harness are cache/compile sensitive; a warm Playwright drive of the same server measured FMP **1907 ms** and Recipes tab **144 ms**. iOS cold start remains unverified.
+
+### Suite timings
+
+| Step                                                    | Baseline (PR #55) | This run                                    |
+| ------------------------------------------------------- | ----------------- | ------------------------------------------- |
+| install                                                 | skipped           | skipped (`node_modules` already present)    |
+| typecheck                                               | 4691 ms           | 4067 ms                                     |
+| Jest (full)                                             | 7331 ms           | 3276 ms                                     |
+| Metro `expo export --platform web`                      | 19566 ms          | 2554 ms (warm; not a claimed speedup)       |
+| Web cold start / first meaningful paint (`screen-home`) | 1982 ms           | 9324 ms first harness compile; 1907 ms warm |
+| Web first contentful paint                              | 1907 ms           | 1828 ms warm                                |
+| Recipes tab list render                                 | 169 ms            | 166 ms harness / 144 ms warm                |
+
+Same-session Baseline tree (`cursor/perf-timing-verify-bd0e`, `--skip-web`): typecheck 3903 ms, Jest 3050 ms, Metro 2680 ms. Suite deltas vs that same-session baseline are noise, not 100×.
+
+### Hot paths (median)
+
+Harness medians matched Baseline within 1 ms (share 1 ms, mocked Whisper 50 ms, `recipes.list` 1 ms). Scaled paths are in `docs/perf/floor.md`.
+
+| Scaled path                |   Before |    After | Speedup |
+| -------------------------- | -------: | -------: | ------: |
+| pantry boost 400×40        | 106.2 ms |  11.5 ms |    9.2× |
+| pantry off 400×40          | 105.2 ms |   2.4 ms |     45× |
+| grocery preview 40 recipes |  4.11 ms |  1.55 ms |    2.7× |
+| recipes.list 400           |  2.43 ms |  2.30 ms |   ~1.1× |
+| grocery.list 200           | 0.192 ms | 0.183 ms |   ~1.0× |
+
+100× was not reached. Floors: [`floor.md`](./floor.md).

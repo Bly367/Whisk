@@ -37,7 +37,6 @@ export { parseRecipeText } from '@/import/parse/parseRecipeText';
 export type { ParsedIngredient, ParsedRecipe } from '@/import/parse/structured';
 export { parseIngredientLine } from '@/import/parse/ingredients';
 export { scoreDraft } from '@/import/score';
-export { runAutoImport } from '@/import/autoImport';
 
 /** OS share intent handling */
 export { parseShareIntent } from '@/import/shareIntent';

@@ -53,12 +53,29 @@ async function applyMigrationSqlAsync(db: SQLiteDatabase, sql: string): Promise<
   }
 }
 
+function ensurePerfIndexes(db: DbClient): void {
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_grocery_lists_active_updated
+       ON grocery_lists(updated_at DESC, id ASC)
+       WHERE deleted_at IS NULL`,
+  );
+}
+
+async function ensurePerfIndexesAsync(db: SQLiteDatabase): Promise<void> {
+  await db.execAsync(
+    `CREATE INDEX IF NOT EXISTS idx_grocery_lists_active_updated
+       ON grocery_lists(updated_at DESC, id ASC)
+       WHERE deleted_at IS NULL`,
+  );
+}
+
 export function migrate(db: DbClient): void {
   db.exec('PRAGMA foreign_keys = ON');
   const row = db.get<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
 
   if (version >= SCHEMA_VERSION) {
+    ensurePerfIndexes(db);
     return;
   }
 
@@ -73,6 +90,7 @@ export function migrate(db: DbClient): void {
     }
     db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   });
+  ensurePerfIndexes(db);
 }
 
 /**
@@ -84,6 +102,7 @@ export async function migrateAsync(db: SQLiteDatabase): Promise<void> {
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
   if (version >= SCHEMA_VERSION) {
+    await ensurePerfIndexesAsync(db);
     return;
   }
 
@@ -99,6 +118,7 @@ export async function migrateAsync(db: SQLiteDatabase): Promise<void> {
     }
     await db.execAsync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
   });
+  await ensurePerfIndexesAsync(db);
 }
 
 /**

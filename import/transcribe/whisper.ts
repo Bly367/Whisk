@@ -3,9 +3,14 @@
  * Uses tiny.en or base.en model for fast, offline transcription.
  */
 
-import { initWhisper } from 'whisper.rn';
 import type { WhisperContext } from 'whisper.rn';
 import * as FileSystem from 'expo-file-system/legacy';
+
+function loadInitWhisper(): typeof import('whisper.rn').initWhisper {
+  // Lazy require: do not evaluate the native module until a transcription starts.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return (require('whisper.rn') as typeof import('whisper.rn')).initWhisper;
+}
 
 export type WhisperTranscriptResult = {
   text: string;
@@ -109,7 +114,8 @@ async function getWhisperContext(
   // Download model if needed
   const modelPath = await ensureModelDownloaded(modelSize, onModelProgress ?? onProgress);
 
-  // Initialize Whisper context
+  // Initialize Whisper context (load native module only when transcribing)
+  const initWhisper = loadInitWhisper();
   const context = await initWhisper({
     filePath: modelPath,
   });
