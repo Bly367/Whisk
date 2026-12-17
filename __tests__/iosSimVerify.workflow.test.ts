@@ -17,6 +17,7 @@ describe('ios-sim-verify workflow contract', () => {
     expect(workflow).toContain('workflow_dispatch:');
     expect(workflow).toContain('macos-15');
     expect(workflow).toContain('macos-26');
+    expect(workflow).toContain('macos-26-retry');
     expect(workflow).toContain('queue-watchdog');
     expect(workflow).toContain('10 * 60 * 1000');
     expect(fs.readFileSync(path.join(root, '.github/workflows/ios-sim-verify-runner.yml'), 'utf8')).toContain(

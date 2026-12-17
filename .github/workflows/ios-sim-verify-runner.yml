@@ -109,6 +109,20 @@ jobs:
           xcodebuild -version
           xcrun simctl list devices available | head -80
 
+      - name: Require Xcode 26.6
+        run: |
+          ver="$(xcodebuild -version | awk '/^Xcode /{print $2}')"
+          echo "Xcode ${ver}"
+          # 26.3 cannot compile ExpoModulesJSI RuntimeScheduler annotations.
+          python3 - <<'PY'
+          import os, sys
+          ver = os.popen("xcodebuild -version").read().split()[1]
+          parts = [int(p) for p in ver.split(".")[:2]]
+          if parts < [26, 6]:
+              print(f"Xcode {ver} is below 26.6; this runner cannot build Whisk")
+              sys.exit(1)
+          PY
+
       - name: Build iOS simulator app
         id: build
         run: |

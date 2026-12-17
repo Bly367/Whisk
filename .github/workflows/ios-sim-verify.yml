@@ -19,14 +19,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # macos-15 tops out at Xcode 26.3, which fails ExpoModulesJSI. Keep the job
+  # so a queued macos-26 run has a second label, but it is not a passing path.
   macos-15:
     uses: ./.github/workflows/ios-sim-verify-runner.yml
     with:
       runner: macos-15
       force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
 
-  # macos-14 was retired 2026-11-02. macos-26 is the live pinned fallback.
+  # macos-14 was retired 2026-11-02. macos-26 ships Xcode 26.6 and built Whisk.app.
   macos-26:
+    uses: ./.github/workflows/ios-sim-verify-runner.yml
+    with:
+      runner: macos-26
+      force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
+
+  macos-26-retry:
+    needs: macos-26
+    if: ${{ needs.macos-26.result != 'success' }}
     uses: ./.github/workflows/ios-sim-verify-runner.yml
     with:
       runner: macos-26
@@ -97,7 +107,7 @@ jobs:
             }
 
   ios-sim-verify:
-    needs: [macos-15, macos-26, queue-watchdog]
+    needs: [macos-15, macos-26, macos-26-retry, queue-watchdog]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -190,9 +200,9 @@ jobs:
       - name: Require one green Mac verify
         run: |
           set -euo pipefail
-          if [ "${{ needs.macos-15.result }}" = "success" ] || [ "${{ needs.macos-26.result }}" = "success" ]; then
-            echo "At least one pinned Mac runner completed Maestro flows"
+          if [ "${{ needs.macos-26.result }}" = "success" ] || [ "${{ needs.macos-26-retry.result }}" = "success" ]; then
+            echo "macos-26 completed Maestro flows"
             exit 0
           fi
-          echo "Neither macos-15 (${{ needs.macos-15.result }}) nor macos-26 (${{ needs.macos-26.result }}) passed"
+          echo "macos-26 (${{ needs.macos-26.result }}) and retry (${{ needs.macos-26-retry.result }}) did not pass; macos-15 was ${{ needs.macos-15.result }}"
           exit 1
