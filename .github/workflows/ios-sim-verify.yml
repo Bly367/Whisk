@@ -12,158 +12,134 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  actions: read
+  actions: write
 
 concurrency:
   group: ios-sim-verify-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  ios-sim-verify:
-    runs-on: macos-latest
-    timeout-minutes: 120
-    env:
-      EXPO_PUBLIC_IOS_VERIFY: '1'
-      IOS_BUNDLE_ID: app.whisk.mobile
-      IOS_SIM_DEVICE: iPhone 16
-      IOS_VERIFY_OUT: ${{ github.workspace }}/artifacts/ios-sim-verify
-      IOS_DERIVED_DATA: ${{ github.workspace }}/build/DerivedData
-      WHISPER_MODEL_CACHE: ${{ github.workspace }}/.cache/whisper-models
+  macos-15:
+    uses: ./.github/workflows/ios-sim-verify-runner.yml
+    with:
+      runner: macos-15
+      force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
+
+  macos-14:
+    uses: ./.github/workflows/ios-sim-verify-runner.yml
+    with:
+      runner: macos-14
+      force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
+
+  queue-watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Job start timestamp
-        id: jobstart
-        run: echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Cancel Mac jobs queued longer than 10 minutes
+        uses: actions/github-script@v7
         with:
-          node-version: 22
-          cache: npm
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const runId = context.runId;
+            const deadline = Date.now() + 10 * 60 * 1000;
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-      - name: Cache node_modules
-        id: cache-node
-        uses: actions/cache@v4
+            const listMacJobs = async () => {
+              const { data } = await github.rest.actions.listJobsForWorkflowRun({
+                owner,
+                repo,
+                run_id: runId,
+              });
+              return data.jobs.filter((j) => /macos-15|macos-14/.test(j.name));
+            };
+
+            const cancelJob = async (job) => {
+              core.info(`Cancelling queued job ${job.name} (${job.id}) after 10+ minutes`);
+              try {
+                await github.request('POST /repos/{owner}/{repo}/actions/jobs/{job_id}/cancel', {
+                  owner,
+                  repo,
+                  job_id: job.id,
+                });
+              } catch (error) {
+                core.warning(`Job-level cancel unavailable for ${job.name}: ${error.message}`);
+              }
+            };
+
+            while (Date.now() < deadline) {
+              const mac = await listMacJobs();
+              if (mac.length === 0) {
+                await sleep(15000);
+                continue;
+              }
+              const started = mac.filter((j) => j.status !== 'queued' && j.status !== 'pending');
+              const queued = mac.filter((j) => j.status === 'queued' || j.status === 'pending');
+              if (started.length > 0 && queued.length > 0) {
+                core.info(`Runner acquired by ${started.map((j) => j.name).join(', ')}; leaving queued sibling until 10m`);
+              }
+              if (started.length === mac.length || mac.every((j) => j.status === 'completed')) {
+                core.info('All Mac jobs left the queue');
+                return;
+              }
+              await sleep(20000);
+            }
+
+            const mac = await listMacJobs();
+            const queued = mac.filter((j) => j.status === 'queued' || j.status === 'pending');
+            const started = mac.filter((j) => j.status === 'in_progress' || j.status === 'completed');
+            for (const job of queued) {
+              await cancelJob(job);
+            }
+            if (started.length === 0 && queued.length > 0) {
+              core.warning('No Mac runner acquired within 10 minutes on macos-15 or macos-14');
+            }
+
+  ios-sim-verify:
+    needs: [macos-15, macos-14, queue-watchdog]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download runner artifacts
+        uses: actions/download-artifact@v4
         with:
-          path: node_modules
-          key: ios-node-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          path: artifacts
+          pattern: ios-sim-verify-*
+        continue-on-error: true
 
-      - name: Install npm dependencies
-        if: steps.cache-node.outputs.cache-hit != 'true'
+      - name: Pick the first successful Mac run
+        id: pick
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
-
-      - name: Cache CocoaPods
-        id: cache-pods
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.force_cold) }}
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/Library/Caches/CocoaPods
-            ios/Pods
-          key: ios-pods-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app.json', 'package.json') }}
-
-      - name: Cache DerivedData
-        id: cache-dd
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.force_cold) }}
-        uses: actions/cache@v4
-        with:
-          path: build/DerivedData
-          key: ios-dd-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app.json', 'package.json', 'app/**', 'features/**', 'import/**', 'components/**', 'data/**') }}
-
-      - name: Cache Whisper tiny model
-        id: cache-whisper
-        uses: actions/cache@v4
-        with:
-          path: .cache/whisper-models
-          key: whisper-ggml-tiny-en-v1
-
-      - name: Download Whisper tiny.en model
-        if: steps.cache-whisper.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$WHISPER_MODEL_CACHE"
-          curl -L --fail --retry 3 -o "$WHISPER_MODEL_CACHE/ggml-tiny.en.bin" \
-            "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin"
-          ls -la "$WHISPER_MODEL_CACHE"
-
-      - name: Install Maestro
-        run: |
-          curl -Ls "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-
-      - name: Select Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          xcodebuild -version
-          xcrun simctl list devices available | head -80
-
-      - name: Build iOS simulator app
-        id: build
-        run: |
-          chmod +x scripts/ios-verify/*.sh
-          mkdir -p "$IOS_VERIFY_OUT/logs"
-          if [ "${{ steps.cache-dd.outputs.cache-hit }}" = "true" ] && [ "${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}" != "true" ]; then
-            export IOS_BUILD_KIND=warm
-          else
-            export IOS_BUILD_KIND=cold
-          fi
-          # force_cold from workflow_dispatch
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_cold }}" = "true" ]; then
-            export IOS_BUILD_KIND=cold
-            rm -rf "$IOS_DERIVED_DATA" ios/Pods || true
-          fi
-          ./scripts/ios-verify/build-ios.sh
-          if [ -f "$IOS_VERIFY_OUT/logs/build.seconds" ]; then
-            secs=$(cat "$IOS_VERIFY_OUT/logs/build.seconds")
-            if [ "$IOS_BUILD_KIND" = "warm" ]; then
-              echo "IOS_VERIFY_WARM_BUILD_SECONDS=$secs" >> "$GITHUB_ENV"
-            else
-              echo "IOS_VERIFY_COLD_BUILD_SECONDS=$secs" >> "$GITHUB_ENV"
-            fi
-          fi
-          for f in prebuild pod xcodebuild; do
-            if [ -f "$IOS_VERIFY_OUT/logs/${f}.seconds" ]; then
-              echo "IOS_VERIFY_$(echo "$f" | tr '[:lower:]' '[:upper:]')_SECONDS=$(cat "$IOS_VERIFY_OUT/logs/${f}.seconds")" >> "$GITHUB_ENV"
+          set -euo pipefail
+          mkdir -p artifacts/ios-sim-verify
+          winner=""
+          for label in macos-15 macos-14; do
+            dir="artifacts/ios-sim-verify-${label}"
+            if [ -f "$dir/summary.jsonl" ] && ! grep -q '"status":"fail"' "$dir/summary.jsonl"; then
+              winner="$label"
+              cp -a "$dir/." artifacts/ios-sim-verify/
+              break
             fi
           done
-
-      - name: Boot simulator and install app
-        run: |
-          UDID=$(./scripts/ios-verify/boot-sim.sh)
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          APP_PATH=$(cat "$IOS_VERIFY_OUT/logs/app.path")
-          xcrun simctl install booted "$APP_PATH"
-          # First launch creates the data container for model injection.
-          xcrun simctl launch booted "$IOS_BUNDLE_ID" || true
-          sleep 5
-          ./scripts/ios-verify/inject-whisper-model.sh "$WHISPER_MODEL_CACHE/ggml-tiny.en.bin"
-          # Relaunch so Documents model is visible if the process cached a miss.
-          xcrun simctl terminate booted "$IOS_BUNDLE_ID" 2>/dev/null || true
-
-      - name: Run Maestro flows
-        id: maestro
-        run: |
-          set +e
-          ./scripts/ios-verify/run-flows.sh
-          code=$?
-          set -e
-          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-          exit $code
-
-      - name: Total job timing
-        if: always()
-        run: |
-          end=$(date +%s)
-          start=${{ steps.jobstart.outputs.epoch }}
-          echo "IOS_VERIFY_TOTAL_SECONDS=$((end - start))" >> "$GITHUB_ENV"
-          if [ -f "$IOS_VERIFY_OUT/summary.jsonl" ]; then
-            node scripts/ios-verify/summarize.mjs "$IOS_VERIFY_OUT"
+          if [ -z "$winner" ]; then
+            for label in macos-15 macos-14; do
+              dir="artifacts/ios-sim-verify-${label}"
+              if [ -d "$dir" ]; then
+                winner="$label"
+                cp -a "$dir/." artifacts/ios-sim-verify/ || true
+                break
+              fi
+            done
+          fi
+          echo "winner=${winner:-none}" >> "$GITHUB_OUTPUT"
+          echo "Selected runner artifact: ${winner:-none}"
+          ls -la artifacts || true
+          if [ -f artifacts/ios-sim-verify/summary.md ]; then
+            cat artifacts/ios-sim-verify/summary.md
           fi
 
-      - name: Upload artifacts
-        if: always()
+      - name: Upload canonical artifact
         uses: actions/upload-artifact@v4
         with:
           name: ios-sim-verify
@@ -172,28 +148,28 @@ jobs:
           retention-days: 14
 
       - name: Comment PR with flow results
-        if: always() && github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request'
         uses: actions/github-script@v7
+        env:
+          WINNER: ${{ steps.pick.outputs.winner }}
         with:
           script: |
             const fs = require('fs');
             const path = require('path');
-            const out = process.env.IOS_VERIFY_OUT;
-            const summaryPath = path.join(out, 'summary.md');
+            const summaryPath = path.join('artifacts/ios-sim-verify/summary.md');
             let body = '## ios-sim-verify\n\n_No summary produced._';
             if (fs.existsSync(summaryPath)) {
               body = fs.readFileSync(summaryPath, 'utf8');
             }
-            const artifactHint = `\n\nArtifact: \`ios-sim-verify\` on [this run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}).`;
-            body = body.trimEnd() + artifactHint;
-            const marker = '<!-- ios-sim-verify -->';
-            body = `${marker}\n${body}`;
+            const winner = process.env.WINNER || 'none';
+            const artifactHint = `\n\nRunner: \`${winner}\`. Artifact: \`ios-sim-verify\` on [this run](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}).`;
+            body = `${'<!-- ios-sim-verify -->'}\n${body.trimEnd()}${artifactHint}`;
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
             });
-            const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes(marker));
+            const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes('<!-- ios-sim-verify -->'));
             if (existing) {
               await github.rest.issues.updateComment({
                 owner: context.repo.owner,
@@ -210,24 +186,12 @@ jobs:
               });
             }
 
-      - name: Fail job on red flows
-        if: always()
+      - name: Require one green Mac verify
         run: |
-          if [ "${{ steps.maestro.outputs.exit_code }}" != "0" ] && [ -n "${{ steps.maestro.outputs.exit_code }}" ]; then
-            echo "Maestro reported failures"
-            exit 1
+          set -euo pipefail
+          if [ "${{ needs.macos-15.result }}" = "success" ] || [ "${{ needs.macos-14.result }}" = "success" ]; then
+            echo "At least one pinned Mac runner completed Maestro flows"
+            exit 0
           fi
-          if [ ! -f "$IOS_VERIFY_OUT/summary.jsonl" ]; then
-            echo "Missing flow summary — build or Maestro did not complete"
-            exit 1
-          fi
-          if grep -q '"status":"fail"' "$IOS_VERIFY_OUT/summary.jsonl"; then
-            exit 1
-          fi
-          # Crash reports that mention Whisk
-          if ls "$IOS_VERIFY_OUT/logs"/*.ips "$IOS_VERIFY_OUT/logs"/*.crash >/dev/null 2>&1; then
-            if grep -l -i 'whisk\|app.whisk' "$IOS_VERIFY_OUT/logs"/*.ips "$IOS_VERIFY_OUT/logs"/*.crash 2>/dev/null; then
-              echo "Whisk crash report found"
-              exit 1
-            fi
-          fi
+          echo "Neither macos-15 (${{ needs.macos-15.result }}) nor macos-14 (${{ needs.macos-14.result }}) passed"
+          exit 1

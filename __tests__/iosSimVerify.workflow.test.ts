@@ -15,23 +15,31 @@ describe('ios-sim-verify workflow contract', () => {
     expect(workflow).toMatch(/name:\s*ios-sim-verify/);
     expect(workflow).toContain('pull_request:');
     expect(workflow).toContain('workflow_dispatch:');
-    expect(workflow).toContain('macos-latest');
+    expect(workflow).toContain('macos-15');
+    expect(workflow).toContain('macos-14');
+    expect(workflow).toContain('queue-watchdog');
+    expect(workflow).toContain('10 * 60 * 1000');
+    expect(fs.readFileSync(path.join(root, '.github/workflows/ios-sim-verify-runner.yml'), 'utf8')).toContain(
+      'runs-on: ${{ inputs.runner }}',
+    );
   });
 
   it('builds with expo prebuild and xcodebuild, caches pods/DerivedData/node_modules', () => {
-    expect(workflow).toContain('scripts/ios-verify/build-ios.sh');
-    expect(workflow).toContain('Cache CocoaPods');
-    expect(workflow).toContain('Cache DerivedData');
-    expect(workflow).toContain('Cache node_modules');
-    expect(workflow).toContain('Cache Whisper tiny model');
+    const runner = fs.readFileSync(path.join(root, '.github/workflows/ios-sim-verify-runner.yml'), 'utf8');
+    expect(runner).toContain('scripts/ios-verify/build-ios.sh');
+    expect(runner).toContain('Cache CocoaPods');
+    expect(runner).toContain('Cache DerivedData');
+    expect(runner).toContain('Cache node_modules');
+    expect(runner).toContain('Cache Whisper tiny model');
   });
 
   it('runs Maestro, uploads artifacts, and comments the PR', () => {
-    expect(workflow).toContain('scripts/ios-verify/run-flows.sh');
-    expect(workflow).toContain('upload-artifact@v4');
+    const runner = fs.readFileSync(path.join(root, '.github/workflows/ios-sim-verify-runner.yml'), 'utf8');
+    expect(runner).toContain('scripts/ios-verify/run-flows.sh');
+    expect(runner).toContain('upload-artifact@v4');
     expect(workflow).toContain('name: ios-sim-verify');
     expect(workflow).toContain('Comment PR with flow results');
-    expect(workflow).toContain('Fail job on red flows');
+    expect(runner).toContain('Fail job on red flows');
   });
 
   it('covers every feature-map smoke surface with a Maestro flow', () => {

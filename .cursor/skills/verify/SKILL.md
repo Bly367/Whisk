@@ -5,7 +5,7 @@ description: Prove Whisk works like a user. Prefer the ios-sim-verify GitHub Act
 
 # Verify Whisk like a user
 
-Agents must not ask Brian to run the simulator. Prefer the automated **ios-sim-verify** job (real iOS Simulator + Maestro on `macos-latest`). On Linux Cloud Agents without a Mac runner, drive Expo web with Playwright and treat native OCR / share extension / IAP / Whisper as covered only when the latest `ios-sim-verify` run is green.
+Agents must not ask Brian to run the simulator. Prefer the automated **ios-sim-verify** job (real iOS Simulator + Maestro). The workflow starts `macos-15` and `macos-14` in parallel, cancels a Mac job still queued after 10 minutes, and succeeds when either pinned image finishes the flows. On Linux Cloud Agents without a Mac runner, drive Expo web with Playwright and treat native OCR / share extension / IAP / Whisper as covered only when the latest `ios-sim-verify` run is green.
 
 Persona-style rules adapted from [pierridotite/mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers): screenshot after every meaningful action, try the next recovery a real user would try, and write down blockers instead of stopping at the first error.
 
