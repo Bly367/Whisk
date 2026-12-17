@@ -1,8 +1,16 @@
 appId: app.whisk.mobile
 ---
-# iOS Simulator asks "Open in Whisk?" for whisk:// links. The sheet hides screen ids.
+# iOS asks Open in "Whisk"? for whisk:// links. Match the full alert title.
+# A bare "Open in" does not match, and the sheet can appear after openLink returns.
+- extendedWaitUntil:
+    visible: 'Open in .*Whisk.*'
+    timeout: 12000
+    optional: true
 - runFlow:
     when:
-      visible: Open in
+      visible: 'Open in .*Whisk.*'
     commands:
-      - tapOn: Open
+      - waitForAnimationToEnd
+      - tapOn:
+          text: 'Open'
+          below: 'Open in .*Whisk.*'

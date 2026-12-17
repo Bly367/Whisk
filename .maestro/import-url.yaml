@@ -30,7 +30,8 @@ name: import-url
 - tapOn:
     id: import-paste-input
 - inputText: "Simple Pasta\n\nIngredients:\n1 lb pasta\n2 tbsp olive oil\n3 cloves garlic\n\nInstructions:\n1. Boil pasta\n2. Saute garlic in oil\n3. Toss and serve"
-- hideKeyboard
+# Tap the title to drop focus on the iOS multiline paste field.
+- tapOn: Paste a link
 - scrollUntilVisible:
     element:
       id: import-url-submit

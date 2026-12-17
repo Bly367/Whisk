@@ -28,7 +28,8 @@ name: import-manual
 - tapOn:
     id: manual-steps
 - inputText: "1. Simmer\n2. Serve"
-- hideKeyboard
+# Tap the title to drop focus on the iOS multiline fields.
+- tapOn: Create manually
 - scrollUntilVisible:
     element:
       id: manual-continue

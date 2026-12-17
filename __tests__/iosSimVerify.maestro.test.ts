@@ -28,7 +28,7 @@ describe('ios-sim-verify Maestro iOS dialogs and keyboard', () => {
   it('dismisses the iOS Open-in-Whisk sheet in every launch flow', () => {
     const helper = readFlow('dismiss-open-link.yaml');
     expect(helper).toContain('Open in');
-    expect(helper).toMatch(/tapOn:\s*Open/);
+    expect(helper).toMatch(/text:\s*'Open'/);
     for (const file of flows) {
       expect(readFlow(file)).toContain('dismiss-open-link.yaml');
     }
@@ -43,17 +43,17 @@ describe('ios-sim-verify Maestro iOS dialogs and keyboard', () => {
     }
   });
 
-  it('hides the keyboard before import submit and manual continue', () => {
+  it('moves focus off the keyboard before import submit and manual continue', () => {
     const url = readFlow('import-url.yaml');
-    const hideAt = url.indexOf('hideKeyboard');
+    const titleAt = url.indexOf('Paste a link');
     const submitAt = url.indexOf('import-url-submit');
-    expect(hideAt).toBeGreaterThan(-1);
-    expect(submitAt).toBeGreaterThan(hideAt);
+    expect(titleAt).toBeGreaterThan(-1);
+    expect(submitAt).toBeGreaterThan(titleAt);
 
     const manual = readFlow('import-manual.yaml');
-    const manualHide = manual.indexOf('hideKeyboard');
+    const manualTitle = manual.indexOf('Create manually');
     const continueAt = manual.indexOf('manual-continue');
-    expect(manualHide).toBeGreaterThan(-1);
-    expect(continueAt).toBeGreaterThan(manualHide);
+    expect(manualTitle).toBeGreaterThan(-1);
+    expect(continueAt).toBeGreaterThan(manualTitle);
   });
 });
