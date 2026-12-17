@@ -12,8 +12,7 @@ import { cleanSocialCaption } from '@/import/social/cleanCaption';
 const root = join(__dirname, '..');
 
 describe('shrink characterization', () => {
-  it('does not keep the unused sharePayload module or archive reports', () => {
-    expect(existsSync(join(root, 'import/sharePayload.ts'))).toBe(false);
+  it('does not keep unreferenced archive reports', () => {
     expect(existsSync(join(root, 'docs/archive/CODE_REVIEW_FINDINGS.md'))).toBe(false);
     expect(existsSync(join(root, 'docs/archive/phase-c2-integration-report.md'))).toBe(false);
   });

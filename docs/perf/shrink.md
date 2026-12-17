@@ -13,7 +13,7 @@ Counted `*.ts/tsx/js/jsx` (including tests and scripts). Markdown is separate.
 | speed PR #56 | 256 | 33708 | 3831 | 31 | 12 |
 | this shrink branch | 258 | 33742 | see note | 31 | 12 |
 
-JS LOC **rose**, it did not fall. Timing/speed/shrink PRs add harnesses, docs-adjacent scripts, and new tests. Those were required for proof. The only JS deletion that was provably unused was `import/sharePayload.ts` (superseded by `sharePayloadStore.ts`) plus an unused `assertNeverHouseholdAuthz` helper.
+JS LOC **rose**, it did not fall. Timing/speed/shrink PRs add harnesses, docs-adjacent scripts, and new tests. Those were required for proof. The app no longer uses `import/sharePayload.ts` (`sharePayloadStore.ts` replaced it), but that file was **kept** because draft PR #54 imports `consumeSharePayload` / `setSharePayload`. The JS deletion that shipped is the unused `assertNeverHouseholdAuthz` helper.
 
 Markdown fell because `docs/archive/CODE_REVIEW_FINDINGS.md` and `docs/archive/phase-c2-integration-report.md` were unreferenced historical reports. New perf/verify docs offset some of that.
 
@@ -32,8 +32,8 @@ Half the codebase is not a safe outcome on this repo without dropping features B
 
 ## What was removed
 
-- `import/sharePayload.ts` — no remaining imports
 - `assertNeverHouseholdAuthz` — defined, never called
+- `import/sharePayload.ts` left in place so #54's new property test still resolves
 - `docs/archive/*` historical reports
 - Duplicate `NUMBER_WORDS` maps consolidated into `import/parse/numberWords.ts`
 
