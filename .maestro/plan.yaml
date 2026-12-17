@@ -1,0 +1,17 @@
+appId: app.whisk.mobile
+name: plan
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- tapOn:
+    id: tab-plan
+- extendedWaitUntil:
+    visible:
+      id: screen-plan
+    timeout: 60000
+- takeScreenshot: plan
+- assertVisible:
+    id: screen-plan

@@ -1,0 +1,38 @@
+appId: app.whisk.mobile
+name: import-manual
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- tapOn:
+    id: tab-add
+- extendedWaitUntil:
+    visible:
+      id: screen-add
+    timeout: 60000
+- tapOn:
+    id: add-source-manual
+- extendedWaitUntil:
+    visible:
+      id: screen-import-manual
+    timeout: 60000
+- tapOn:
+    id: manual-title
+- inputText: Maestro Manual Soup
+- tapOn:
+    id: manual-ingredients
+- inputText: "1 cup broth\n1 onion"
+- tapOn:
+    id: manual-steps
+- inputText: "1. Simmer\n2. Serve"
+- tapOn:
+    id: manual-continue
+- extendedWaitUntil:
+    visible:
+      id: screen-import-preview
+    timeout: 60000
+- takeScreenshot: import-manual
+- assertVisible:
+    id: preview-save

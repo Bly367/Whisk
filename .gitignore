@@ -8,10 +8,13 @@ web-build/
 expo-env.d.ts
 .metro-health-check*
 
-# Native
+# Native / local iOS verify
 .kotlin/
 android/
 /ios/
+/build/
+/artifacts/
+.cache/whisper-models/
 *.orig.*
 *.jks
 *.p8

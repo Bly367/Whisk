@@ -18,7 +18,9 @@
     "format": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "timing": "node scripts/timing/run.mjs"
+    "timing": "node scripts/timing/run.mjs",
+    "ios-verify:flows": "bash scripts/ios-verify/run-flows.sh",
+    "ios-verify:build": "bash scripts/ios-verify/build-ios.sh"
   },
   "dependencies": {
     "@expo-google-fonts/nunito": "^0.4.2",

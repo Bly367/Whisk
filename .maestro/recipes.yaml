@@ -1,0 +1,17 @@
+appId: app.whisk.mobile
+name: recipes
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- tapOn:
+    id: tab-recipes
+- extendedWaitUntil:
+    visible:
+      id: screen-recipes
+    timeout: 60000
+- takeScreenshot: recipes
+- assertVisible:
+    id: screen-recipes

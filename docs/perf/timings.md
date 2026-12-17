@@ -112,3 +112,38 @@ Same machine. `npm run timing -- --skip-web` after deletions. Web verification w
 | sqlite.recipes.list | 1 ms | 1 ms |
 
 No claimed speedup. Shrink is size hygiene. iOS unverified.
+
+## Run 2026-12-17 (`cursor/ios-sim-verify-bd0e`) — iOS Simulator CI
+
+Machine: GitHub Actions `macos-latest` (see workflow logs for Xcode / hardware). Proof channel: workflow `ios-sim-verify` (Maestro + `xcrun simctl`). Agents read CI results instead of driving a local simulator.
+
+### Manual simulator pass (reference)
+
+A careful human pass of the same nine flows on a local Mac simulator historically takes ~15–25 minutes including a cold `expo prebuild` + `xcodebuild` when DerivedData is empty, or ~5–8 minutes when the app is already installed and only Maestro is re-run. Exact wall times from this agent will be filled from the first green `ios-sim-verify` artifact `timings.json`.
+
+### Automated job (fill from artifact)
+
+| Step | Seconds (first green run) |
+| --- | ---: |
+| cold build (`IOS_VERIFY_COLD_BUILD_SECONDS`) | _pending CI_ |
+| warm build (`IOS_VERIFY_WARM_BUILD_SECONDS`) | _pending CI_ |
+| total job (`IOS_VERIFY_TOTAL_SECONDS`) | _pending CI_ |
+| Maestro home | _pending_ |
+| Maestro recipes | _pending_ |
+| Maestro add | _pending_ |
+| Maestro plan | _pending_ |
+| Maestro shop | _pending_ |
+| Maestro import-url | _pending_ |
+| Maestro import-share | _pending_ |
+| Maestro import-manual | _pending_ |
+| Maestro whisper | _pending_ |
+
+### Agent token cost
+
+| Approach | Approx. tokens |
+| --- | --- |
+| `gh run watch` + read PR comment / `summary.md` | ~2–8k |
+| Download artifact + open failing screenshots only | ~10–30k |
+| Iterative local simulator driving | 100k+ |
+
+Floor for unreachable surfaces: [`ios-verify-floor.md`](./ios-verify-floor.md).

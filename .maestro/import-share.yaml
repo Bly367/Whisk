@@ -1,0 +1,23 @@
+appId: app.whisk.mobile
+name: import-share
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+# Closest substitute for the OS share sheet: verify injector deep link → sharePayloadStore → /import/share.
+- openLink: whisk://verify/share
+- extendedWaitUntil:
+    visible:
+      id: screen-import-share
+    timeout: 60000
+- takeScreenshot: import-share
+# Text-only payload (no URL/video) ends on the failed stage with a failure code — still proves the share path ran.
+- extendedWaitUntil:
+    visible:
+      id: share-import-failure-code
+    timeout: 120000
+- takeScreenshot: import-share-result
+- assertVisible:
+    id: share-import-failure-code

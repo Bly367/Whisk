@@ -1,0 +1,62 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Characterization harness for the ios-sim-verify GitHub Actions workflow
+ * and Maestro feature-map coverage. Does not modify the W8 CI contract tests.
+ */
+describe('ios-sim-verify workflow contract', () => {
+  const root = path.join(__dirname, '..');
+  const workflowPath = path.join(root, '.github', 'workflows', 'ios-sim-verify.yml');
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+  const maestroDir = path.join(root, '.maestro');
+
+  it('defines ios-sim-verify on pull_request and workflow_dispatch', () => {
+    expect(workflow).toMatch(/name:\s*ios-sim-verify/);
+    expect(workflow).toContain('pull_request:');
+    expect(workflow).toContain('workflow_dispatch:');
+    expect(workflow).toContain('macos-latest');
+  });
+
+  it('builds with expo prebuild and xcodebuild, caches pods/DerivedData/node_modules', () => {
+    expect(workflow).toContain('scripts/ios-verify/build-ios.sh');
+    expect(workflow).toContain('Cache CocoaPods');
+    expect(workflow).toContain('Cache DerivedData');
+    expect(workflow).toContain('Cache node_modules');
+    expect(workflow).toContain('Cache Whisper tiny model');
+  });
+
+  it('runs Maestro, uploads artifacts, and comments the PR', () => {
+    expect(workflow).toContain('scripts/ios-verify/run-flows.sh');
+    expect(workflow).toContain('upload-artifact@v4');
+    expect(workflow).toContain('name: ios-sim-verify');
+    expect(workflow).toContain('Comment PR with flow results');
+    expect(workflow).toContain('Fail job on red flows');
+  });
+
+  it('covers every feature-map smoke surface with a Maestro flow', () => {
+    const required = [
+      'home.yaml',
+      'recipes.yaml',
+      'add.yaml',
+      'plan.yaml',
+      'shop.yaml',
+      'import-url.yaml',
+      'import-share.yaml',
+      'import-manual.yaml',
+      'whisper.yaml',
+    ];
+    for (const file of required) {
+      expect(fs.existsSync(path.join(maestroDir, file))).toBe(true);
+    }
+  });
+
+  it('ships verify-only share and whisper routes gated by EXPO_PUBLIC_IOS_VERIFY', () => {
+    const whisper = fs.readFileSync(path.join(root, 'app/verify/whisper.tsx'), 'utf8');
+    const share = fs.readFileSync(path.join(root, 'app/verify/share.tsx'), 'utf8');
+    expect(whisper).toContain("EXPO_PUBLIC_IOS_VERIFY === '1'");
+    expect(share).toContain("EXPO_PUBLIC_IOS_VERIFY === '1'");
+    expect(whisper).toContain('transcribeAudio');
+    expect(share).toContain('useSharePayloadStore');
+  });
+});

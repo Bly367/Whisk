@@ -1,34 +1,75 @@
 ---
 name: verify
-description: Start Whisk, drive each major feature as a user, and capture screenshots. Use when verifying UI, import, plan, shop, cook, or account flows.
+description: Prove Whisk works like a user. Prefer the ios-sim-verify GitHub Action on a Mac runner; fall back to Expo web + Playwright on Linux. Use when verifying UI, import, plan, shop, cook, or account flows.
 ---
 
 # Verify Whisk like a user
 
-Linux has no iOS Simulator. Drive **Expo web** with Playwright (phone viewport). Treat native OCR, share extension, IAP, and Whisper as **iOS unverified** until a device run.
+Agents must not ask Brian to run the simulator. Prefer the automated **ios-sim-verify** job (real iOS Simulator + Maestro on `macos-latest`). On Linux Cloud Agents without a Mac runner, drive Expo web with Playwright and treat native OCR / share extension / IAP / Whisper as covered only when the latest `ios-sim-verify` run is green.
 
 Persona-style rules adapted from [pierridotite/mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers): screenshot after every meaningful action, try the next recovery a real user would try, and write down blockers instead of stopping at the first error.
 
-Device acceptance: [`docs/device-smoke-test.md`](../../docs/device-smoke-test.md). Feature index: [`docs/feature-map.md`](../../docs/feature-map.md). EAS / dev client: [`docs/eas-dev-client.md`](../../docs/eas-dev-client.md).
+Feature index: [`docs/feature-map.md`](../../docs/feature-map.md). Device smoke (physical): [`docs/device-smoke-test.md`](../../docs/device-smoke-test.md). Limits CI cannot reach: [`docs/perf/ios-verify-floor.md`](../../docs/perf/ios-verify-floor.md). Timings: [`docs/perf/timings.md`](../../docs/perf/timings.md).
 
-## Start the app
+## Doctor (read-only)
 
-### Web (Linux / Cloud Agent)
+```bash
+gh run list --workflow=ios-sim-verify.yml --limit 5
+gh run view <run-id> --json conclusion,status,url,displayTitle
+gh run download <run-id> -n ios-sim-verify -D /tmp/ios-sim-verify
+cat /tmp/ios-sim-verify/summary.md
+```
+
+Ready means: latest run on your branch is `success`, `summary.md` lists every flow as `pass`, and screenshots exist under the artifact. A green `CI / verify` (Jest) run is **not** iOS proof.
+
+## Launch — iOS Simulator via GitHub Actions (preferred)
+
+Trigger from the PR branch (token-cheap; do not drive a local sim from a Linux agent):
+
+```bash
+gh workflow run ios-sim-verify.yml --ref "$(git branch --show-current)"
+# or with cold-build timing:
+gh workflow run ios-sim-verify.yml --ref "$(git branch --show-current)" -f force_cold=true
+```
+
+Watch and read results without downloading everything when possible:
+
+```bash
+gh run list --workflow=ios-sim-verify.yml --branch "$(git branch --show-current)" --limit 1
+gh run watch <run-id>
+gh run view <run-id> --log-failed   # only on failure
+# PR comment is posted by the workflow (pass/fail per flow + artifact link).
+```
+
+What the job does:
+
+1. `expo prebuild --platform ios` + `xcodebuild` Release iphonesimulator `.app` (embedded JS, `EXPO_PUBLIC_IOS_VERIFY=1`)
+2. Boots pinned `iPhone 16` via `xcrun simctl`, installs the app
+3. Injects cached `ggml-tiny.en.bin` into the app Documents dir
+4. Runs `.maestro/*.yaml` flows for the feature map
+5. Uploads screenshots, simctl logs, crash reports as artifact `ios-sim-verify`
+6. Fails the job on any red flow or Whisk crash report
+
+Helpers live under `scripts/ios-verify/`. Maestro flows: `.maestro/`.
+
+### Verify-only deep links (CI builds)
+
+| Link | Purpose |
+| --- | --- |
+| `whisk://verify/share` | Seeds `sharePayloadStore` then opens `/import/share` (share-sheet substitute) |
+| `whisk://verify/whisper` | Runs `transcribeAudio` on `assets/verify/whisper-fixture.wav` against the injected tiny model |
+
+These screens are no-ops unless `EXPO_PUBLIC_IOS_VERIFY=1` at bundle time.
+
+## Launch — Expo web (Linux fallback only)
 
 ```bash
 npm install   # skip if node_modules exists
 npx expo start --web --port 8081
-```
-
-Open `http://127.0.0.1:8081`. First meaningful paint is `[data-testid="screen-home"]`.
-
-Expo web HTML for `/` does not send COOP/COEP, so `expo-sqlite` sync calls throw `SharedArrayBuffer is not defined`. `scripts/timing/web.mjs` adds those isolation headers while driving the real bundle. Prefer that helper over a raw browser tab when verifying Recipes, Plan, and Shop.
-
-One-shot drive + screenshots:
-
-```bash
 node scripts/timing/web.mjs --url http://127.0.0.1:8081 --screenshots /opt/cursor/artifacts
 ```
+
+Expo web HTML for `/` does not send COOP/COEP; `scripts/timing/web.mjs` adds them. Prefer that helper for Recipes / Plan / Shop.
 
 If Playwright is missing:
 
@@ -37,53 +78,39 @@ npm install --no-save playwright
 npx playwright install chromium
 ```
 
-### iOS / Android (not available on this Linux VM)
-
-```bash
-npm run start:dev-client
-# or
-npx expo start --ios
-npx expo start --android
-```
-
-Physical iPhone smoke: follow `docs/device-smoke-test.md` on an EAS development-device build. OCR and Whisper need that native client.
-
-## Drive features
+## Drive features (selectors)
 
 Use tab `testID`s: `tab-home`, `tab-recipes`, `tab-add`, `tab-plan`, `tab-shop`. Profile: `profile-button`.
 
-1. **Home** — `screen-home`, guest banner, Add a recipe, Open sample recipe.
-2. **Recipes** — `screen-recipes`; empty `recipes-empty` or list `recipes-list`; type in `recipes-search`.
-3. **Add** — `screen-add`; `add-source-link`, `add-source-scan`, `add-source-manual`. Continue through the free-tier alert when shown.
-4. **Paste / URL import** — `screen-import-url`; paste text or https URL; land on `screen-import-preview`; save only after review.
-5. **Share import** — web has no OS share sheet. Open `/import/share` (`screen-import-share`). On device, follow smoke §2.
-6. **OCR** — `screen-import-ocr`. On web/simulator without the native module, expect a clear error, not a crash.
-7. **Manual** — `screen-import-manual` → preview → save.
-8. **Plan** — `screen-plan`; empty week or day slots; add a recipe when the library is non-empty.
-9. **Shop** — `screen-shop`; generate from plan when a week has meals; check off / undo.
-10. **Pantry** — `profile-button` → `profile-open-pantry` or Recipes pantry chip; `screen-pantry`.
-11. **Cook** — recipe detail `start-cooking`; `screen-cook`; Back/Next.
-12. **Account** — export, trash restore, OpenAI parser settings (`profile-openai-parser`).
+| Feature | Maestro flow / web path | Ready when |
+| --- | --- | --- |
+| Home | `.maestro/home.yaml` | `screen-home` |
+| Recipes | `.maestro/recipes.yaml` | `screen-recipes` |
+| Add | `.maestro/add.yaml` | `screen-add` + source rows |
+| Plan | `.maestro/plan.yaml` | `screen-plan` |
+| Shop | `.maestro/shop.yaml` | `screen-shop` |
+| URL / paste import | `.maestro/import-url.yaml` | `screen-import-preview` |
+| Share import | `.maestro/import-share.yaml` | `screen-import-share` then failure code or recipe |
+| Manual import | `.maestro/import-manual.yaml` | `screen-import-preview` |
+| Whisper native | `.maestro/whisper.yaml` | `verify-whisper-ok` |
 
 Hostile URLs from smoke §8 must show an error and must not navigate.
 
-## Screenshots
+## Evidence
 
-Write PNGs under `/opt/cursor/artifacts/`:
+- **iOS:** artifact `ios-sim-verify` → `screenshots/`, `summary.md`, `logs/simctl.log`, any `.ips`/`.crash`
+- **Web fallback:** PNGs under `/opt/cursor/artifacts/`
+- Keep evidence after cleanup. Never delete the artifact download used as proof.
 
-- `whisk-web-home.png`
-- `whisk-web-plan.png`
-- `whisk-web-shop.png`
-- `whisk-web-recipes.png`
-- `whisk-web-add.png`
-- `whisk-web-import-url.png` / `whisk-web-import-share.png` / `whisk-web-import-manual.png` when reachable
+## Cleanup
 
-Record console/page errors. If Home never appears, check Metro logs for `whisper.rn` (web must load `import/transcribe/whisper.web.ts`).
+- Actions runners are ephemeral; no local teardown.
+- If you started Expo web locally: stop only the Metro/Playwright processes you started (by PID), leave unrelated services alone.
+- Proof artifacts stay in `/tmp/ios-sim-verify` or `/opt/cursor/artifacts`.
 
 ## Timings
 
 ```bash
-npm run timing
+npm run timing                  # JS/web harness
+# iOS job timings land in the artifact timings.json and docs/perf/timings.md
 ```
-
-See [`docs/perf/timings.md`](../../docs/perf/timings.md).

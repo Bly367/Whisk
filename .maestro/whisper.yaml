@@ -1,0 +1,22 @@
+appId: app.whisk.mobile
+name: whisper
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- openLink: whisk://verify/whisper
+- extendedWaitUntil:
+    visible:
+      id: screen-verify-whisper
+    timeout: 60000
+- takeScreenshot: whisper-start
+# Native whisper.rn may take a while on first load; fail on explicit error or pass on ok.
+- extendedWaitUntil:
+    visible:
+      id: verify-whisper-ok
+    timeout: 300000
+- takeScreenshot: whisper
+- assertVisible:
+    id: verify-whisper-ok

@@ -1,0 +1,40 @@
+appId: app.whisk.mobile
+name: import-url
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- tapOn:
+    id: tab-add
+- extendedWaitUntil:
+    visible:
+      id: screen-add
+    timeout: 60000
+- tapOn:
+    id: add-source-link
+# Free-tier gate Alert — Continue starts the import.
+- runFlow:
+    when:
+      visible: Continue
+    commands:
+      - tapOn: Continue
+- extendedWaitUntil:
+    visible:
+      id: screen-import-url
+    timeout: 60000
+- tapOn:
+    id: import-show-paste
+- tapOn:
+    id: import-paste-input
+- inputText: "Simple Pasta\n\nIngredients:\n1 lb pasta\n2 tbsp olive oil\n3 cloves garlic\n\nInstructions:\n1. Boil pasta\n2. Saute garlic in oil\n3. Toss and serve"
+- tapOn:
+    id: import-url-submit
+- extendedWaitUntil:
+    visible:
+      id: screen-import-preview
+    timeout: 90000
+- takeScreenshot: import-url
+- assertVisible:
+    id: screen-import-preview

@@ -1,0 +1,17 @@
+appId: app.whisk.mobile
+name: shop
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: screen-home
+    timeout: 120000
+- tapOn:
+    id: tab-shop
+- extendedWaitUntil:
+    visible:
+      id: screen-shop
+    timeout: 60000
+- takeScreenshot: shop
+- assertVisible:
+    id: screen-shop
