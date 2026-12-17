@@ -54,6 +54,13 @@ name: import-manual
     visible:
       id: screen-import-preview
     timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: preview-save
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
 - takeScreenshot: import-manual
+- assertVisible: Save recipe
 - assertVisible:
     id: preview-save

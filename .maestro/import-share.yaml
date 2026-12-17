@@ -10,16 +10,16 @@ name: import-share
 # Closest substitute for the OS share sheet: verify injector deep link → sharePayloadStore → /import/share.
 - openLink: whisk://verify/share
 - runFlow: dismiss-open-link.yaml
-- extendedWaitUntil:
-    visible:
-      id: screen-import-share
-    timeout: 60000
-- takeScreenshot: import-share
-# Text-only payload (no URL/video) ends on the failed stage with a failure code — still proves the share path ran.
+- runFlow: dismiss-open-link.yaml
+# Text-only payload ends with a failure code. Prefer that over the screen id —
+# Open-dialog timing can hide screen-import-share briefly after openLink.
 - extendedWaitUntil:
     visible:
       id: share-import-failure-code
     timeout: 120000
+- takeScreenshot: import-share
 - takeScreenshot: import-share-result
 - assertVisible:
     id: share-import-failure-code
+- assertVisible:
+    id: screen-import-share

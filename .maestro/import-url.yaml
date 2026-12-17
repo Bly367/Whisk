@@ -46,6 +46,11 @@ name: import-url
     visible:
       id: screen-import-preview
     timeout: 90000
+- scrollUntilVisible:
+    element:
+      id: screen-import-preview
+    direction: DOWN
+    optional: true
 - takeScreenshot: import-url
 - assertVisible:
     id: screen-import-preview
