@@ -10,6 +10,10 @@ on:
         required: false
         type: boolean
         default: false
+      artifact:
+        required: false
+        type: string
+        default: ''
     outputs:
       conclusion:
         description: Job conclusion placeholder; caller reads job status
@@ -154,14 +158,20 @@ jobs:
 
       - name: Boot simulator and install app
         run: |
-          UDID=$(./scripts/ios-verify/boot-sim.sh | tail -1)
+          set -euo pipefail
+          UDID="$(./scripts/ios-verify/boot-sim.sh)"
           echo "Booted UDID=${UDID}"
+          if [[ ! "$UDID" =~ ^[A-F0-9-]{36}$ ]]; then
+            echo "boot-sim did not return a simulator UDID"
+            xcrun simctl list devices available || true
+            exit 1
+          fi
           APP_PATH=$(cat "$IOS_VERIFY_OUT/logs/app.path")
-          xcrun simctl install booted "$APP_PATH"
-          xcrun simctl launch booted "$IOS_BUNDLE_ID" || true
+          xcrun simctl install "$UDID" "$APP_PATH"
+          xcrun simctl launch "$UDID" "$IOS_BUNDLE_ID" || true
           sleep 5
           ./scripts/ios-verify/inject-whisper-model.sh "$WHISPER_MODEL_CACHE/ggml-tiny.en.bin"
-          xcrun simctl terminate booted "$IOS_BUNDLE_ID" 2>/dev/null || true
+          xcrun simctl terminate "$UDID" "$IOS_BUNDLE_ID" 2>/dev/null || true
 
       - name: Run Maestro flows
         id: maestro
@@ -187,7 +197,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-sim-verify-${{ inputs.runner }}
+          name: ${{ inputs.artifact != '' && inputs.artifact || format('ios-sim-verify-{0}', inputs.runner) }}
           path: artifacts/ios-sim-verify
           if-no-files-found: warn
           retention-days: 14

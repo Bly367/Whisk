@@ -41,6 +41,7 @@ jobs:
     uses: ./.github/workflows/ios-sim-verify-runner.yml
     with:
       runner: macos-26
+      artifact: ios-sim-verify-macos-26-retry
       force_cold: ${{ github.event_name == 'workflow_dispatch' && inputs.force_cold }}
 
   queue-watchdog:
@@ -126,7 +127,7 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/ios-sim-verify
           winner=""
-          for label in macos-26 macos-15; do
+          for label in macos-26-retry macos-26 macos-15; do
             dir="artifacts/ios-sim-verify-${label}"
             if [ -f "$dir/summary.jsonl" ] && ! grep -q '"status":"fail"' "$dir/summary.jsonl"; then
               winner="$label"
@@ -135,7 +136,7 @@ jobs:
             fi
           done
           if [ -z "$winner" ]; then
-            for label in macos-26 macos-15; do
+            for label in macos-26-retry macos-26 macos-15; do
               dir="artifacts/ios-sim-verify-${label}"
               if [ -d "$dir" ]; then
                 winner="$label"

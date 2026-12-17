@@ -44,7 +44,7 @@ gh run view <run-id> --log-failed   # only on failure
 What the job does:
 
 1. `expo prebuild --platform ios` + `xcodebuild` Release iphonesimulator `.app` (embedded JS, `EXPO_PUBLIC_IOS_VERIFY=1`)
-2. Boots pinned `iPhone 16` via `xcrun simctl`, installs the app
+2. Boots a pinned iPhone via `xcrun simctl` (prefers `iPhone 16`; Xcode 26.6 on `macos-26` falls back to `iPhone 17`), installs the app
 3. Injects cached `ggml-tiny.en.bin` into the app Documents dir
 4. Runs `.maestro/*.yaml` flows for the feature map
 5. Uploads screenshots, simctl logs, crash reports as artifact `ios-sim-verify`
