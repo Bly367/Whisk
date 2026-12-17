@@ -16,6 +16,8 @@ module.exports = defineConfig([
     'android/*',
     'ios/*',
     'node_modules/*',
+    'scripts/timing/results/*',
+    'dist-timing/*',
   ]),
   expoConfig,
   eslintConfigPrettier,
