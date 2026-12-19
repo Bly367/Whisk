@@ -1,0 +1,38 @@
+{
+  "scope": "non-test application TypeScript/JavaScript (excludes __tests__, __mocks__, scripts/, docs/)",
+  "before": {
+    "files": 188,
+    "loc": 22340
+  },
+  "after": {
+    "files": 187,
+    "loc": 22550
+  },
+  "delta": {
+    "files": -1,
+    "loc": 210
+  },
+  "note": "Net LOC rose from batched repository helpers + pantry matcher/index while removing dead code. File count -1 from deleting dead import/sharePayload.ts.",
+  "deleted": [
+    {
+      "path": "import/sharePayload.ts",
+      "reason": "Dead module with zero importers; superseded by import/sharePayloadStore.ts"
+    },
+    {
+      "path": "data/sync/groceryRealtime.ts::assertNeverHouseholdAuthz",
+      "reason": "Unused export"
+    },
+    {
+      "path": "features/household/collaboration.ts::createLocalId",
+      "reason": "Unused re-export of createId"
+    },
+    {
+      "path": "features/shop/merge.ts::normalizeIngredientName export",
+      "reason": "Narrowed to module-private"
+    },
+    {
+      "path": "features/shop/merge.ts::encodeMergeKey export",
+      "reason": "Narrowed to module-private"
+    }
+  ]
+}

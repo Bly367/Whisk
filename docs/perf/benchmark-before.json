@@ -1,0 +1,215 @@
+{
+  "label": "before",
+  "capturedAt": "2026-12-19T20:35:00.772Z",
+  "node": "v22.24.0",
+  "suites": [
+    {
+      "name": "recipe_parse_paste",
+      "realistic": {
+        "medianMs": 0.1308040000000119,
+        "p95Ms": 0.20950899999996864,
+        "n": 40
+      },
+      "large": {
+        "medianMs": 1.6750920000000065,
+        "p95Ms": 3.022192000000018,
+        "n": 10
+      }
+    },
+    {
+      "name": "recipe_parse_social_caption",
+      "realistic": {
+        "medianMs": 0.058001999999987675,
+        "p95Ms": 0.07705000000004247,
+        "n": 40
+      },
+      "large": {
+        "medianMs": 2.292079000000001,
+        "p95Ms": 2.382333000000017,
+        "n": 10
+      }
+    },
+    {
+      "name": "ingredient_line_parse",
+      "realistic": {
+        "medianMs": 0.12689799999998286,
+        "p95Ms": 0.14702499999998508,
+        "n": 30
+      },
+      "large": {
+        "medianMs": 1.5880749999999466,
+        "p95Ms": 2.364165000000014,
+        "n": 10
+      }
+    },
+    {
+      "name": "recipe_grounding",
+      "realistic": {
+        "medianMs": 2.428361999999993,
+        "p95Ms": 2.608630000000005,
+        "n": 40
+      },
+      "large": {
+        "medianMs": 671.3646600000002,
+        "p95Ms": 711.0509620000003,
+        "n": 10
+      }
+    },
+    {
+      "name": "grocery_merge",
+      "realistic": {
+        "medianMs": 0.1804179999999178,
+        "p95Ms": 0.22086099999978615,
+        "n": 40
+      },
+      "large": {
+        "medianMs": 2.039389999999912,
+        "p95Ms": 2.626032000000123,
+        "n": 10
+      }
+    },
+    {
+      "name": "aisle_resolve",
+      "realistic": {
+        "medianMs": 0.21729799999957322,
+        "p95Ms": 0.54988400000002,
+        "n": 30
+      },
+      "large": {
+        "medianMs": 3.5133779999996477,
+        "p95Ms": 4.373222000000169,
+        "n": 8
+      }
+    },
+    {
+      "name": "pantry_coverage_score",
+      "realistic": {
+        "medianMs": 0.7232989999993151,
+        "p95Ms": 1.1800459999994928,
+        "n": 40
+      },
+      "large": {
+        "medianMs": 2.619086000000607,
+        "p95Ms": 4.557439999998678,
+        "n": 10
+      }
+    },
+    {
+      "name": "pantry_aware_search_boost",
+      "realistic": {
+        "medianMs": 67.59864000000016,
+        "p95Ms": 78.29979800000001,
+        "n": 20
+      },
+      "large": {
+        "medianMs": 1624.0097979999991,
+        "p95Ms": 1885.704948999999,
+        "n": 8
+      }
+    },
+    {
+      "name": "pantry_aware_search_off",
+      "realistic": {
+        "medianMs": 62.28944100000081,
+        "p95Ms": 63.42011900000216,
+        "n": 20
+      },
+      "large": {
+        "medianMs": 1633.3070139999982,
+        "p95Ms": 1969.5472509999963,
+        "n": 8
+      }
+    },
+    {
+      "name": "library_filter",
+      "realistic": {
+        "medianMs": 0.03128900000592694,
+        "p95Ms": 0.051499999994121026,
+        "n": 40
+      },
+      "large": {
+        "medianMs": 0.13559299999906216,
+        "p95Ms": 0.23938800000178162,
+        "n": 10
+      }
+    },
+    {
+      "name": "meal_plan_week_format",
+      "realistic": {
+        "medianMs": 1.0264679999963846,
+        "p95Ms": 1.200007999999798,
+        "n": 100
+      },
+      "large": {
+        "medianMs": 104.59550699999818,
+        "p95Ms": 196.47027700000035,
+        "n": 12
+      }
+    },
+    {
+      "name": "meal_plan_hydrate_and_grocery_preview",
+      "realistic": {
+        "medianMs": 1.634063999998034,
+        "p95Ms": 2.1135940000021947,
+        "n": 20
+      },
+      "large": {
+        "medianMs": 5.115413999999873,
+        "p95Ms": 8.968422999998438,
+        "n": 8
+      }
+    },
+    {
+      "name": "sqlite_recipe_list_search",
+      "realistic": {
+        "medianMs": 0.24672299999656389,
+        "p95Ms": 0.41237099999852944,
+        "n": 30
+      },
+      "large": {
+        "medianMs": 1.2730650000012247,
+        "p95Ms": 1.4899579999982961,
+        "n": 8
+      }
+    },
+    {
+      "name": "sqlite_recipe_rw_batch",
+      "realistic": {
+        "medianMs": 5.899203000000853,
+        "p95Ms": 9.1304850000015,
+        "n": 12
+      },
+      "large": {
+        "medianMs": 17.92190199999459,
+        "p95Ms": 20.77201000000059,
+        "n": 6
+      }
+    },
+    {
+      "name": "grocery_group_filter",
+      "realistic": {
+        "medianMs": 0.012819999996281695,
+        "p95Ms": 0.01486999999906402,
+        "n": 40
+      },
+      "large": {
+        "medianMs": 0.45781300000089686,
+        "p95Ms": 0.48098400000162655,
+        "n": 10
+      }
+    },
+    {
+      "name": "pantry_name_match_pairs",
+      "realistic": {
+        "medianMs": 0.6138470000005327,
+        "p95Ms": 0.7886020000005374,
+        "n": 30
+      },
+      "large": {
+        "medianMs": 14.810604999998759,
+        "p95Ms": 16.3109620000032,
+        "n": 8
+      }
+    }
+  ]
+}

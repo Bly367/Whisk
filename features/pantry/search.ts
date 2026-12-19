@@ -1,7 +1,8 @@
 import type { RecipeListItem } from '@/data/contracts';
 import {
+  buildPantryMatcher,
   formatPantryCoverageLabel,
-  scorePantryCoverage,
+  scorePantryCoverageWithMatcher,
   type PantryCoverage,
 } from '@/features/pantry/coverage';
 
@@ -13,6 +14,14 @@ export type PantryAwareRecipe = RecipeListItem & {
 };
 
 export type PantryNameSource = string | { name: string; depletedAt?: string | null };
+
+const EMPTY_COVERAGE: PantryCoverage = {
+  matchedCount: 0,
+  totalIngredients: 0,
+  ratio: 0,
+  matchedNames: [],
+  missingNames: [],
+};
 
 function activePantryNames(sources: PantryNameSource[]): string[] {
   const names: string[] = [];
@@ -53,28 +62,40 @@ export function applyPantryAwareSearch(
   pantrySources: PantryNameSource[],
   mode: PantrySearchMode,
 ): PantryAwareRecipe[] {
+  if (mode === 'off') {
+    return recipes.map((recipe) => ({
+      ...recipe,
+      pantryCoverage: EMPTY_COVERAGE,
+      pantryLabel: null,
+    }));
+  }
+
   const pantryNames = activePantryNames(pantrySources);
 
+  if (pantryNames.length === 0) {
+    if (mode === 'filter') return [];
+    return recipes.map((recipe) => ({
+      ...recipe,
+      pantryCoverage: {
+        matchedCount: 0,
+        totalIngredients: recipe.ingredientNames.filter((n) => n.trim()).length,
+        ratio: 0,
+        matchedNames: [],
+        missingNames: recipe.ingredientNames.map((n) => n.trim()).filter(Boolean),
+      },
+      pantryLabel: null,
+    }));
+  }
+
+  const matcher = buildPantryMatcher(pantryNames);
   const annotated: PantryAwareRecipe[] = recipes.map((recipe) => {
-    const pantryCoverage = scorePantryCoverage(recipe.ingredientNames, pantryNames);
-    const pantryLabel =
-      mode === 'off' || pantryNames.length === 0
-        ? null
-        : formatPantryCoverageLabel(pantryCoverage);
+    const pantryCoverage = scorePantryCoverageWithMatcher(recipe.ingredientNames, matcher);
     return {
       ...recipe,
       pantryCoverage,
-      pantryLabel,
+      pantryLabel: formatPantryCoverageLabel(pantryCoverage),
     };
   });
-
-  if (mode === 'off') {
-    return annotated;
-  }
-
-  if (pantryNames.length === 0) {
-    return mode === 'filter' ? [] : annotated;
-  }
 
   if (mode === 'filter') {
     return annotated
@@ -82,7 +103,7 @@ export function applyPantryAwareSearch(
       .sort(compareByCoverage);
   }
 
-  return [...annotated].sort(compareByCoverage);
+  return annotated.sort(compareByCoverage);
 }
 
 function compareByCoverage(a: PantryAwareRecipe, b: PantryAwareRecipe): number {

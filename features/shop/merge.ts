@@ -23,46 +23,47 @@ export type MergedGroceryDraft = {
 
 const SRC_SEP = '::src::';
 
-export function normalizeIngredientName(name: string): string {
+function normalizeIngredientName(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, ' ');
 }
+
+const UNIT_ALIASES: Record<string, string> = {
+  tbsp: 'tbsp',
+  tablespoon: 'tbsp',
+  tablespoons: 'tbsp',
+  tsp: 'tsp',
+  teaspoon: 'tsp',
+  teaspoons: 'tsp',
+  cup: 'cup',
+  cups: 'cup',
+  oz: 'oz',
+  ounce: 'oz',
+  ounces: 'oz',
+  lb: 'lb',
+  lbs: 'lb',
+  pound: 'lb',
+  pounds: 'lb',
+  g: 'g',
+  gram: 'g',
+  grams: 'g',
+  kg: 'kg',
+  ml: 'ml',
+  l: 'l',
+  clove: 'clove',
+  cloves: 'clove',
+};
 
 export function normalizeUnit(unit: string | null | undefined): string {
   if (!unit) return '';
   const u = unit.trim().toLowerCase().replace(/\./g, '');
-  const aliases: Record<string, string> = {
-    tbsp: 'tbsp',
-    tablespoon: 'tbsp',
-    tablespoons: 'tbsp',
-    tsp: 'tsp',
-    teaspoon: 'tsp',
-    teaspoons: 'tsp',
-    cup: 'cup',
-    cups: 'cup',
-    oz: 'oz',
-    ounce: 'oz',
-    ounces: 'oz',
-    lb: 'lb',
-    lbs: 'lb',
-    pound: 'lb',
-    pounds: 'lb',
-    g: 'g',
-    gram: 'g',
-    grams: 'g',
-    kg: 'kg',
-    ml: 'ml',
-    l: 'l',
-    clove: 'clove',
-    cloves: 'clove',
-  };
-  return aliases[u] ?? u;
+  return UNIT_ALIASES[u] ?? u;
 }
 
 export function buildMergeKey(name: string, unit?: string | null): string {
   return `${normalizeIngredientName(name)}|${normalizeUnit(unit)}`;
 }
 
-export function encodeMergeKey(baseKey: string, sources: GrocerySourceLine[]): string {
+function encodeMergeKey(baseKey: string, sources: GrocerySourceLine[]): string {
   if (sources.length <= 1) return baseKey;
   return `${baseKey}${SRC_SEP}${JSON.stringify(sources)}`;
 }

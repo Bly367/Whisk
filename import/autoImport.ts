@@ -4,12 +4,13 @@ import { parseRecipeText, type ParseRecipeBudget } from '@/import/parse/parseRec
 import { detectSource } from '@/import/parse/url';
 import { fetchSocialMeta, type SocialMeta } from '@/import/social/socialMeta';
 import { videoFromUrl } from '@/import/social/videoFromUrl';
-import { transcribeVideo } from '@/import/transcribe';
 import { AUTO_SAVE_MIN_INGREDIENTS, scoreDraft } from '@/import/score';
 import type { ImportDraft } from '@/import/types';
 import { useAutoImportStore } from '@/import/autoImportStore';
 import { fetchText, type FetchTextResult } from '@/import/net/fetchText';
 import { isPublicHttpsUrl } from '@/import/net/publicUrl';
+
+type TranscribeVideoFn = typeof import('@/import/transcribe').transcribeVideo;
 
 export type AutoImportPayload = {
   url?: string;
@@ -32,7 +33,7 @@ export type AutoStage =
 export type AutoImportDeps = {
   fetchSocialMeta?: typeof fetchSocialMeta;
   videoFromUrl?: typeof videoFromUrl;
-  transcribeVideo?: typeof transcribeVideo;
+  transcribeVideo?: TranscribeVideoFn;
   websiteImport?: (url: string) => Promise<{ ok: true; draft: ImportDraft } | { ok: false }>;
   commitImportDraft?: (draft: ImportDraft, options?: CommitImportOptions & { allowIngredientsOnly?: boolean }) => { id: string };
   fetchText?: typeof fetchText;
@@ -230,7 +231,9 @@ async function runAutoImportUnsafe(
     }
     if (videoPath) {
       try {
-        const result = await (deps.transcribeVideo ?? transcribeVideo)(videoPath, {
+        const runTranscribe =
+          deps.transcribeVideo ?? (await import('@/import/transcribe')).transcribeVideo;
+        const result = await runTranscribe(videoPath, {
           onProgress: (stage, progress) =>
             onStage(
               stage === 'downloading_model'

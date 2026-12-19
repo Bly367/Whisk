@@ -1,0 +1,326 @@
+{
+  "beforeCapturedAt": "2026-12-19T20:35:00.772Z",
+  "afterCapturedAt": "2026-12-19T20:36:29.051Z",
+  "rows": [
+    {
+      "name": "recipe_parse_paste",
+      "size": "realistic",
+      "beforeMedianMs": 0.1308040000000119,
+      "afterMedianMs": 0.11637699999999995,
+      "beforeP95Ms": 0.20950899999996864,
+      "afterP95Ms": 0.15562199999999393,
+      "speedupNx": 1.1239677943237234,
+      "reached100x": false
+    },
+    {
+      "name": "recipe_parse_paste",
+      "size": "large",
+      "beforeMedianMs": 1.6750920000000065,
+      "afterMedianMs": 1.2776779999999803,
+      "beforeP95Ms": 3.022192000000018,
+      "afterP95Ms": 3.0850490000000264,
+      "speedupNx": 1.311043940648608,
+      "reached100x": false
+    },
+    {
+      "name": "recipe_parse_social_caption",
+      "size": "realistic",
+      "beforeMedianMs": 0.058001999999987675,
+      "afterMedianMs": 0.05867999999998119,
+      "beforeP95Ms": 0.07705000000004247,
+      "afterP95Ms": 0.08229000000000042,
+      "speedupNx": 0.9884458077710679,
+      "reached100x": false
+    },
+    {
+      "name": "recipe_parse_social_caption",
+      "size": "large",
+      "beforeMedianMs": 2.292079000000001,
+      "afterMedianMs": 2.2603990000000067,
+      "beforeP95Ms": 2.382333000000017,
+      "afterP95Ms": 2.5215499999999906,
+      "speedupNx": 1.014015224745717,
+      "reached100x": false
+    },
+    {
+      "name": "ingredient_line_parse",
+      "size": "realistic",
+      "beforeMedianMs": 0.12689799999998286,
+      "afterMedianMs": 0.1666359999999827,
+      "beforeP95Ms": 0.14702499999998508,
+      "afterP95Ms": 0.3917730000000006,
+      "speedupNx": 0.7615281211742723,
+      "reached100x": false
+    },
+    {
+      "name": "ingredient_line_parse",
+      "size": "large",
+      "beforeMedianMs": 1.5880749999999466,
+      "afterMedianMs": 1.2444389999999999,
+      "beforeP95Ms": 2.364165000000014,
+      "afterP95Ms": 1.408976999999993,
+      "speedupNx": 1.2761372795291266,
+      "reached100x": false
+    },
+    {
+      "name": "recipe_grounding",
+      "size": "realistic",
+      "beforeMedianMs": 2.428361999999993,
+      "afterMedianMs": 0.13397499999996398,
+      "beforeP95Ms": 2.608630000000005,
+      "afterP95Ms": 0.21298000000001593,
+      "speedupNx": 18.12548609815746,
+      "reached100x": false
+    },
+    {
+      "name": "recipe_grounding",
+      "size": "large",
+      "beforeMedianMs": 671.3646600000002,
+      "afterMedianMs": 2.8752450000000067,
+      "beforeP95Ms": 711.0509620000003,
+      "afterP95Ms": 4.22366199999999,
+      "speedupNx": 233.49824449742496,
+      "reached100x": true
+    },
+    {
+      "name": "grocery_merge",
+      "size": "realistic",
+      "beforeMedianMs": 0.1804179999999178,
+      "afterMedianMs": 0.16386700000003884,
+      "beforeP95Ms": 0.22086099999978615,
+      "afterP95Ms": 0.19499999999999318,
+      "speedupNx": 1.101002642386051,
+      "reached100x": false
+    },
+    {
+      "name": "grocery_merge",
+      "size": "large",
+      "beforeMedianMs": 2.039389999999912,
+      "afterMedianMs": 2.003464000000008,
+      "beforeP95Ms": 2.626032000000123,
+      "afterP95Ms": 2.2144870000000196,
+      "speedupNx": 1.0179319418766215,
+      "reached100x": false
+    },
+    {
+      "name": "aisle_resolve",
+      "size": "realistic",
+      "beforeMedianMs": 0.21729799999957322,
+      "afterMedianMs": 0.1948510000000283,
+      "beforeP95Ms": 0.54988400000002,
+      "afterP95Ms": 0.26075600000001486,
+      "speedupNx": 1.1152008457721112,
+      "reached100x": false
+    },
+    {
+      "name": "aisle_resolve",
+      "size": "large",
+      "beforeMedianMs": 3.5133779999996477,
+      "afterMedianMs": 2.6333890000000224,
+      "beforeP95Ms": 4.373222000000169,
+      "afterP95Ms": 2.801071000000036,
+      "speedupNx": 1.3341659739596459,
+      "reached100x": false
+    },
+    {
+      "name": "pantry_coverage_score",
+      "size": "realistic",
+      "beforeMedianMs": 0.7232989999993151,
+      "afterMedianMs": 0.056847000000004755,
+      "beforeP95Ms": 1.1800459999994928,
+      "afterP95Ms": 0.06851100000000088,
+      "speedupNx": 12.723608985509431,
+      "reached100x": false
+    },
+    {
+      "name": "pantry_coverage_score",
+      "size": "large",
+      "beforeMedianMs": 2.619086000000607,
+      "afterMedianMs": 0.24494299999997793,
+      "beforeP95Ms": 4.557439999998678,
+      "afterP95Ms": 0.2802849999999921,
+      "speedupNx": 10.69263461295421,
+      "reached100x": false
+    },
+    {
+      "name": "pantry_aware_search_boost",
+      "size": "realistic",
+      "beforeMedianMs": 67.59864000000016,
+      "afterMedianMs": 0.6340529999999944,
+      "beforeP95Ms": 78.29979800000001,
+      "afterP95Ms": 0.9135110000000282,
+      "speedupNx": 106.61354807878955,
+      "reached100x": true
+    },
+    {
+      "name": "pantry_aware_search_boost",
+      "size": "large",
+      "beforeMedianMs": 1624.0097979999991,
+      "afterMedianMs": 5.17475300000001,
+      "beforeP95Ms": 1885.704948999999,
+      "afterP95Ms": 5.3202629999999544,
+      "speedupNx": 313.8332975506263,
+      "reached100x": true
+    },
+    {
+      "name": "pantry_aware_search_off",
+      "size": "realistic",
+      "beforeMedianMs": 62.28944100000081,
+      "afterMedianMs": 0.0055370000000039,
+      "beforeP95Ms": 63.42011900000216,
+      "afterP95Ms": 0.007687999999916428,
+      "speedupNx": 11249.673288776763,
+      "reached100x": true
+    },
+    {
+      "name": "pantry_aware_search_off",
+      "size": "large",
+      "beforeMedianMs": 1633.3070139999982,
+      "afterMedianMs": 0.03185800000005656,
+      "beforeP95Ms": 1969.5472509999963,
+      "afterP95Ms": 0.03497600000002876,
+      "speedupNx": 51268.34747934893,
+      "reached100x": true
+    },
+    {
+      "name": "library_filter",
+      "size": "realistic",
+      "beforeMedianMs": 0.03128900000592694,
+      "afterMedianMs": 0.017272999999931926,
+      "beforeP95Ms": 0.051499999994121026,
+      "afterP95Ms": 0.027873999999997068,
+      "speedupNx": 1.811439819721545,
+      "reached100x": false
+    },
+    {
+      "name": "library_filter",
+      "size": "large",
+      "beforeMedianMs": 0.13559299999906216,
+      "afterMedianMs": 0.052233000000001084,
+      "beforeP95Ms": 0.23938800000178162,
+      "afterP95Ms": 0.09095000000002074,
+      "speedupNx": 2.5959259471801226,
+      "reached100x": false
+    },
+    {
+      "name": "meal_plan_week_format",
+      "size": "realistic",
+      "beforeMedianMs": 1.0264679999963846,
+      "afterMedianMs": 0.02260400000000118,
+      "beforeP95Ms": 1.200007999999798,
+      "afterP95Ms": 0.026385000000004766,
+      "speedupNx": 45.41090072537299,
+      "reached100x": false
+    },
+    {
+      "name": "meal_plan_week_format",
+      "size": "large",
+      "beforeMedianMs": 104.59550699999818,
+      "afterMedianMs": 4.327319999999986,
+      "beforeP95Ms": 196.47027700000035,
+      "afterP95Ms": 4.606055999999967,
+      "speedupNx": 24.170966556667526,
+      "reached100x": false
+    },
+    {
+      "name": "meal_plan_hydrate_and_grocery_preview",
+      "size": "realistic",
+      "beforeMedianMs": 1.634063999998034,
+      "afterMedianMs": 0.48088099999995393,
+      "beforeP95Ms": 2.1135940000021947,
+      "afterP95Ms": 0.5220669999999927,
+      "speedupNx": 3.3980631382778497,
+      "reached100x": false
+    },
+    {
+      "name": "meal_plan_hydrate_and_grocery_preview",
+      "size": "large",
+      "beforeMedianMs": 5.115413999999873,
+      "afterMedianMs": 2.0823910000000296,
+      "beforeP95Ms": 8.968422999998438,
+      "afterP95Ms": 2.318484000000012,
+      "speedupNx": 2.4565098485345933,
+      "reached100x": false
+    },
+    {
+      "name": "sqlite_recipe_list_search",
+      "size": "realistic",
+      "beforeMedianMs": 0.24672299999656389,
+      "afterMedianMs": 0.16300799999999072,
+      "beforeP95Ms": 0.41237099999852944,
+      "afterP95Ms": 0.1951769999999442,
+      "speedupNx": 1.5135637514513272,
+      "reached100x": false
+    },
+    {
+      "name": "sqlite_recipe_list_search",
+      "size": "large",
+      "beforeMedianMs": 1.2730650000012247,
+      "afterMedianMs": 1.0070610000000215,
+      "beforeP95Ms": 1.4899579999982961,
+      "afterP95Ms": 1.070577999999955,
+      "speedupNx": 1.2641389151215243,
+      "reached100x": false
+    },
+    {
+      "name": "sqlite_recipe_rw_batch",
+      "size": "realistic",
+      "beforeMedianMs": 5.899203000000853,
+      "afterMedianMs": 1.118229000000042,
+      "beforeP95Ms": 9.1304850000015,
+      "afterP95Ms": 1.5091400000000021,
+      "speedupNx": 5.275487400166361,
+      "reached100x": false
+    },
+    {
+      "name": "sqlite_recipe_rw_batch",
+      "size": "large",
+      "beforeMedianMs": 17.92190199999459,
+      "afterMedianMs": 4.366657999999916,
+      "beforeP95Ms": 20.77201000000059,
+      "afterP95Ms": 6.069540999999958,
+      "speedupNx": 4.104260512271613,
+      "reached100x": false
+    },
+    {
+      "name": "grocery_group_filter",
+      "size": "realistic",
+      "beforeMedianMs": 0.012819999996281695,
+      "afterMedianMs": 0.010961000000065724,
+      "beforeP95Ms": 0.01486999999906402,
+      "afterP95Ms": 0.013058000000000902,
+      "speedupNx": 1.169601313402502,
+      "reached100x": false
+    },
+    {
+      "name": "grocery_group_filter",
+      "size": "large",
+      "beforeMedianMs": 0.45781300000089686,
+      "afterMedianMs": 0.3988809999999603,
+      "beforeP95Ms": 0.48098400000162655,
+      "afterP95Ms": 0.45027300000003834,
+      "speedupNx": 1.1477433119174452,
+      "reached100x": false
+    },
+    {
+      "name": "pantry_name_match_pairs",
+      "size": "realistic",
+      "beforeMedianMs": 0.6138470000005327,
+      "afterMedianMs": 0.11271800000008625,
+      "beforeP95Ms": 0.7886020000005374,
+      "afterP95Ms": 0.17305899999996655,
+      "speedupNx": 5.445864901790868,
+      "reached100x": false
+    },
+    {
+      "name": "pantry_name_match_pairs",
+      "size": "large",
+      "beforeMedianMs": 14.810604999998759,
+      "afterMedianMs": 3.102000999999973,
+      "beforeP95Ms": 16.3109620000032,
+      "afterP95Ms": 3.1585679999999456,
+      "speedupNx": 4.7745326323231,
+      "reached100x": false
+    }
+  ]
+}

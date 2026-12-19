@@ -1,0 +1,26 @@
+{
+  "note": "Tooling is process-startup bound; not expected to hit 100x from app hot-path edits. Floor proven in floor-proofs.md \u00a78.",
+  "timings": {
+    "typecheck": {
+      "medianMs": 4206.64393800007,
+      "samples": [
+        4203.3746700000165,
+        4206.64393800007
+      ]
+    },
+    "lint": {
+      "medianMs": 9954.01654400007,
+      "samples": [
+        9492.25844600005,
+        9954.01654400007
+      ]
+    },
+    "jest_full": {
+      "medianMs": 6284.9341219999815,
+      "samples": [
+        5837.046898999915,
+        6284.9341219999815
+      ]
+    }
+  }
+}
