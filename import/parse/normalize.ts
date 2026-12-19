@@ -60,29 +60,49 @@ export function dedupeSteps(steps: string[]): string[] {
   });
 }
 
+const CONTINUATION_EXACT = new Set([
+  'minced',
+  'chopped',
+  'diced',
+  'sliced',
+  'divided',
+  'softened',
+  'melted',
+  'rinsed',
+  'drained',
+  'rinsed and drained',
+  'freshly ground',
+  'to taste',
+  'optional',
+  'for serving',
+  'for garnish',
+  'sifted',
+]);
+
+const CONTINUATION_PREFIXES = [
+  'minced',
+  'chopped',
+  'diced',
+  'sliced',
+  'divided',
+  'softened',
+  'melted',
+  'rinsed',
+  'drained',
+  'rinsed and drained',
+  'freshly ground',
+  'to taste',
+  'optional',
+  'for serving',
+  'for garnish',
+  'sifted',
+];
+
 function isContinuationLine(line: string): boolean {
   const lower = line.toLowerCase().replace(/[,;]$/g, '').trim();
-  const continuationPatterns = [
-    'minced',
-    'chopped',
-    'diced',
-    'sliced',
-    'divided',
-    'softened',
-    'melted',
-    'rinsed',
-    'drained',
-    'rinsed and drained',
-    'freshly ground',
-    'to taste',
-    'optional',
-    'for serving',
-    'for garnish',
-    'sifted',
-  ];
-
-  if (continuationPatterns.some((pattern) => lower === pattern || lower.startsWith(pattern))) {
-    return true;
+  if (CONTINUATION_EXACT.has(lower)) return true;
+  for (const pattern of CONTINUATION_PREFIXES) {
+    if (lower.startsWith(pattern)) return true;
   }
 
   const words = lower.split(/\s+/);
@@ -107,47 +127,49 @@ function isQuantityFragment(step: string): boolean {
   );
 }
 
+const IMPERATIVE_VERBS = new Set([
+  'mix',
+  'stir',
+  'add',
+  'cook',
+  'bake',
+  'heat',
+  'boil',
+  'simmer',
+  'blend',
+  'whisk',
+  'fold',
+  'serve',
+  'enjoy',
+  'season',
+  'taste',
+  'strain',
+  'drain',
+]);
+
 function isImperativeVerb(word: string): boolean {
-  const imperativeVerbs = [
-    'mix',
-    'stir',
-    'add',
-    'cook',
-    'bake',
-    'heat',
-    'boil',
-    'simmer',
-    'blend',
-    'whisk',
-    'fold',
-    'serve',
-    'enjoy',
-    'season',
-    'taste',
-    'strain',
-    'drain',
-  ];
-  return imperativeVerbs.includes(word.toLowerCase().replace(/[.!?]$/, ''));
+  return IMPERATIVE_VERBS.has(word.toLowerCase().replace(/[.!?]$/, ''));
 }
 
+const COMMON_FRAGMENTS = new Set([
+  'minced',
+  'chopped',
+  'diced',
+  'sliced',
+  'divided',
+  'with',
+  'and',
+  'or',
+  'the',
+  'a',
+  'an',
+  'to',
+  'of',
+  'in',
+  'on',
+  'for',
+]);
+
 function isCommonFragment(word: string): boolean {
-  const fragments = [
-    'minced',
-    'chopped',
-    'diced',
-    'sliced',
-    'divided',
-    'with',
-    'and',
-    'or',
-    'the',
-    'a',
-    'an',
-    'to',
-    'of',
-    'in',
-    'on',
-    'for',
-  ];
-  return fragments.includes(word.toLowerCase().replace(/[.,!?;:]$/, ''));
+  return COMMON_FRAGMENTS.has(word.toLowerCase().replace(/[.,!?;:]$/, ''));
 }

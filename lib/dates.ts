@@ -44,7 +44,8 @@ export function startOfWeekMonday(date: Date = new Date()): string {
   return toDateOnly(local);
 }
 
+const WEEK_LABEL_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+
 export function formatWeekLabel(weekStart: string): string {
-  const fmt = (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  return `Week of ${fmt(parseDateOnly(weekStart))}–${fmt(parseDateOnly(addDays(weekStart, 6)))}`;
+  return `Week of ${WEEK_LABEL_FMT.format(parseDateOnly(weekStart))}–${WEEK_LABEL_FMT.format(parseDateOnly(addDays(weekStart, 6)))}`;
 }

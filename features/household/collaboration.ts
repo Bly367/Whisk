@@ -1,6 +1,5 @@
 import type { GroceryListWithItems, HouseholdMember, HouseholdWithMembers } from '@/data/contracts';
 import type { Repositories } from '@/data/repositories';
-import { createId } from '@/data/util';
 
 export class HouseholdAuthzError extends Error {
   readonly code = 'HOUSEHOLD_AUTHZ_DENIED' as const;
@@ -190,4 +189,3 @@ export function createHouseholdCollaboration(repos: Repositories) {
 
 export type HouseholdCollaboration = ReturnType<typeof createHouseholdCollaboration>;
 
-export { createId as createLocalId };

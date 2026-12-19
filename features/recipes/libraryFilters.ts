@@ -56,12 +56,12 @@ function totalMinutes(item: RecipeListItem): number | null {
   return (item.prepMinutes ?? 0) + (item.cookMinutes ?? 0);
 }
 
-function withinDateWindow(iso: string, filter: DateAddedFilter, now = new Date()): boolean {
+function withinDateWindow(iso: string, filter: DateAddedFilter, nowMs: number): boolean {
   if (filter === 'any') return true;
-  const created = new Date(iso);
-  if (Number.isNaN(created.getTime())) return true;
+  const createdMs = Date.parse(iso);
+  if (Number.isNaN(createdMs)) return true;
   const ms = filter === 'week' ? 7 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000;
-  return now.getTime() - created.getTime() <= ms;
+  return nowMs - createdMs <= ms;
 }
 
 export function applyLibraryFilters(
@@ -70,19 +70,21 @@ export function applyLibraryFilters(
   collectionRecipeIds: Set<string> | null,
   now = new Date(),
 ): RecipeListItem[] {
+  const nowMs = now.getTime();
+  const maxCook =
+    filters.cookTime === 'le15' ? 15 : filters.cookTime === 'le30' ? 30 : filters.cookTime === 'le60' ? 60 : null;
+
   return items.filter((item) => {
     if (collectionRecipeIds && !collectionRecipeIds.has(item.id)) {
       return false;
     }
 
-    if (filters.cookTime !== 'any') {
+    if (maxCook != null) {
       const minutes = totalMinutes(item);
-      if (minutes == null) return false;
-      const max = filters.cookTime === 'le15' ? 15 : filters.cookTime === 'le30' ? 30 : 60;
-      if (minutes > max) return false;
+      if (minutes == null || minutes > maxCook) return false;
     }
 
-    if (!withinDateWindow(item.createdAt, filters.dateAdded, now)) {
+    if (!withinDateWindow(item.createdAt, filters.dateAdded, nowMs)) {
       return false;
     }
 

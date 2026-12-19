@@ -15,21 +15,21 @@ function recipeGroupTitle(item: GroceryItem): string {
 }
 
 export function groupGroceryItems(items: GroceryItem[], mode: ShopGroupMode): GroceryGroup[] {
-  const active = items.filter((i) => !i.isCompleted);
   const map = new Map<string, GroceryItem[]>();
 
-  for (const item of active) {
+  for (const item of items) {
+    if (item.isCompleted) continue;
     const key = mode === 'aisle' ? item.aisle?.trim() || 'Other' : recipeGroupTitle(item);
-    const list = map.get(key) ?? [];
-    list.push(item);
-    map.set(key, list);
+    const list = map.get(key);
+    if (list) list.push(item);
+    else map.set(key, [item]);
   }
 
-  const groups: GroceryGroup[] = [...map.entries()].map(([title, groupItems]) => ({
-    key: title,
-    title,
-    items: groupItems.sort((a, b) => a.position - b.position || a.name.localeCompare(b.name)),
-  }));
+  const groups: GroceryGroup[] = [];
+  for (const [title, groupItems] of map) {
+    groupItems.sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
+    groups.push({ key: title, title, items: groupItems });
+  }
 
   if (mode === 'aisle') {
     groups.sort(

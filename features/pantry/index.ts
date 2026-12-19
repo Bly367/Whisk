@@ -1,9 +1,12 @@
 export {
+  buildPantryMatcher,
   formatPantryCoverageLabel,
   normalizePantryName,
   pantryNamesMatch,
   scorePantryCoverage,
+  scorePantryCoverageWithMatcher,
   type PantryCoverage,
+  type PantryMatcher,
 } from '@/features/pantry/coverage';
 
 export {

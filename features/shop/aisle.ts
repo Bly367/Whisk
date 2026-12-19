@@ -13,6 +13,10 @@ export const AISLE_ORDER = [
 
 export type AisleName = (typeof AISLE_ORDER)[number];
 
+const AISLE_INDEX = new Map<string, number>(
+  AISLE_ORDER.map((aisle, index) => [aisle.toLowerCase(), index]),
+);
+
 const KEYWORD_AISLES: { aisle: AisleName; patterns: RegExp }[] = [
   {
     aisle: 'Produce',
@@ -56,8 +60,8 @@ const KEYWORD_AISLES: { aisle: AisleName; patterns: RegExp }[] = [
 export function resolveAisle(name: string, hint?: string | null): AisleName {
   const trimmed = hint?.trim();
   if (trimmed) {
-    const match = AISLE_ORDER.find((a) => a.toLowerCase() === trimmed.toLowerCase());
-    if (match) return match;
+    const known = AISLE_INDEX.get(trimmed.toLowerCase());
+    if (known !== undefined) return AISLE_ORDER[known]!;
     return trimmed as AisleName;
   }
 
@@ -69,6 +73,6 @@ export function resolveAisle(name: string, hint?: string | null): AisleName {
 
 export function aisleSortIndex(aisle: string | null | undefined): number {
   if (!aisle) return AISLE_ORDER.length;
-  const idx = AISLE_ORDER.findIndex((a) => a.toLowerCase() === aisle.toLowerCase());
-  return idx === -1 ? AISLE_ORDER.length : idx;
+  const idx = AISLE_INDEX.get(aisle.toLowerCase());
+  return idx === undefined ? AISLE_ORDER.length : idx;
 }

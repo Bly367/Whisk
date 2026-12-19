@@ -13,12 +13,16 @@ import { createId, fromBool, nowIso } from '@/data/util';
 
 function replaceIngredients(db: DbClient, recipeId: string, ingredients: IngredientInput[]): void {
   db.run('DELETE FROM ingredients WHERE recipe_id = ?', [recipeId]);
-  ingredients.forEach((ing, index) => {
-    db.run(
-      `INSERT INTO ingredients (
-        id, recipe_id, name, quantity, unit, note, aisle, group_name, position
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
+  if (ingredients.length === 0) return;
+
+  const chunkSize = 40;
+  for (let offset = 0; offset < ingredients.length; offset += chunkSize) {
+    const chunk = ingredients.slice(offset, offset + chunkSize);
+    const placeholders = chunk.map(() => '(?, ?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
+    const params: (string | number | null)[] = [];
+    chunk.forEach((ing, index) => {
+      const position = offset + index;
+      params.push(
         createId(),
         recipeId,
         ing.name.trim(),
@@ -27,10 +31,16 @@ function replaceIngredients(db: DbClient, recipeId: string, ingredients: Ingredi
         ing.note ?? null,
         ing.aisle ?? null,
         ing.groupName ?? null,
-        ing.position ?? index,
-      ],
+        ing.position ?? position,
+      );
+    });
+    db.run(
+      `INSERT INTO ingredients (
+        id, recipe_id, name, quantity, unit, note, aisle, group_name, position
+      ) VALUES ${placeholders}`,
+      params,
     );
-  });
+  }
 }
 
 function replaceTags(db: DbClient, recipeId: string, tagIds: string[]): void {
@@ -148,6 +158,59 @@ export function createRecipeRepository(db: DbClient) {
         [id],
       );
       return row ? hydrate(db, row) : null;
+    },
+
+    getByIds(ids: string[], options?: { includeDeleted?: boolean }): Map<string, RecipeWithIngredients> {
+      const unique = [...new Set(ids.filter(Boolean))];
+      const result = new Map<string, RecipeWithIngredients>();
+      if (unique.length === 0) return result;
+
+      const chunkSize = 80;
+      for (let offset = 0; offset < unique.length; offset += chunkSize) {
+        const chunk = unique.slice(offset, offset + chunkSize);
+        const placeholders = chunk.map(() => '?').join(', ');
+        const rows = db.all<RecipeRow>(
+          options?.includeDeleted
+            ? `SELECT * FROM recipes WHERE id IN (${placeholders})`
+            : `SELECT * FROM recipes WHERE id IN (${placeholders}) AND deleted_at IS NULL`,
+          chunk,
+        );
+        if (rows.length === 0) continue;
+
+        const recipeIds = rows.map((row) => row.id);
+        const ingredientPlaceholders = recipeIds.map(() => '?').join(', ');
+        const ingredientRows = db.all<IngredientRow>(
+          `SELECT * FROM ingredients WHERE recipe_id IN (${ingredientPlaceholders}) ORDER BY recipe_id ASC, position ASC, name ASC`,
+          recipeIds,
+        );
+        const ingredientsByRecipe = new Map<string, ReturnType<typeof mapIngredient>[]>();
+        for (const row of ingredientRows) {
+          const list = ingredientsByRecipe.get(row.recipe_id) ?? [];
+          list.push(mapIngredient(row));
+          ingredientsByRecipe.set(row.recipe_id, list);
+        }
+
+        const tagRows = db.all<{ recipe_id: string; tag_id: string }>(
+          `SELECT recipe_id, tag_id FROM recipe_tags WHERE recipe_id IN (${ingredientPlaceholders})`,
+          recipeIds,
+        );
+        const tagsByRecipe = new Map<string, string[]>();
+        for (const row of tagRows) {
+          const list = tagsByRecipe.get(row.recipe_id) ?? [];
+          list.push(row.tag_id);
+          tagsByRecipe.set(row.recipe_id, list);
+        }
+
+        for (const row of rows) {
+          result.set(row.id, {
+            ...mapRecipe(row),
+            ingredients: ingredientsByRecipe.get(row.id) ?? [],
+            tagIds: tagsByRecipe.get(row.id) ?? [],
+          });
+        }
+      }
+
+      return result;
     },
 
     update(id: string, input: RecipeUpdateInput): RecipeWithIngredients {

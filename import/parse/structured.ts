@@ -32,19 +32,48 @@ function singular(token: string): string {
   return token;
 }
 
-function isGrounded(name: string, source: string): boolean {
-  const sourceTokens = new Set(normalizeForGrounding(source).split(' ').filter(Boolean).map(singular));
-  const descriptors = new Set(['large', 'small', 'medium', 'fresh', 'extra', 'virgin', 'all', 'purpose', 'chopped', 'minced', 'diced', 'sliced', 'ground', 'clove', 'cloves', 'leaf', 'leaves', 'sprig', 'sprigs']);
-  const tokens = normalizeForGrounding(name).split(' ').filter(Boolean).filter((token) => !descriptors.has(token) && !descriptors.has(singular(token))).map(singular);
+const GROUNDING_DESCRIPTORS = new Set([
+  'large',
+  'small',
+  'medium',
+  'fresh',
+  'extra',
+  'virgin',
+  'all',
+  'purpose',
+  'chopped',
+  'minced',
+  'diced',
+  'sliced',
+  'ground',
+  'clove',
+  'cloves',
+  'leaf',
+  'leaves',
+  'sprig',
+  'sprigs',
+]);
+
+function isGrounded(name: string, sourceTokens: Set<string>): boolean {
+  const tokens = normalizeForGrounding(name)
+    .split(' ')
+    .filter(Boolean)
+    .filter((token) => !GROUNDING_DESCRIPTORS.has(token) && !GROUNDING_DESCRIPTORS.has(singular(token)))
+    .map(singular);
   if (!tokens.length) return false;
-  const hits = tokens.filter((token) => sourceTokens.has(token));
-  return hits.length === tokens.length || (sourceTokens.has(tokens[tokens.length - 1]) && hits.length >= Math.ceil(tokens.length / 2));
+  let hits = 0;
+  for (const token of tokens) {
+    if (sourceTokens.has(token)) hits += 1;
+  }
+  return hits === tokens.length || (sourceTokens.has(tokens[tokens.length - 1]!) && hits >= Math.ceil(tokens.length / 2));
 }
 
 export function groundParsedRecipe(recipe: ParsedRecipe, sourceText: string): ParsedRecipe | null {
-  const source = normalizeForGrounding(sourceText);
+  const sourceTokens = new Set(
+    normalizeForGrounding(sourceText).split(' ').filter(Boolean).map(singular),
+  );
   const ingredients = recipe.ingredients
-    .filter((ingredient) => ingredient.name.trim() && isGrounded(ingredient.name, source))
+    .filter((ingredient) => ingredient.name.trim() && isGrounded(ingredient.name, sourceTokens))
     .map((ingredient) => ({
       ...ingredient,
       name: ingredient.name.trim(),

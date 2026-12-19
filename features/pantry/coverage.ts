@@ -16,31 +16,86 @@ export function normalizePantryName(name: string): string {
     .trim();
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function hasWholePhrase(needle: string, haystack: string): boolean {
+  if (!needle || !haystack) return false;
+  if (needle === haystack) return true;
+  let from = 0;
+  while (from <= haystack.length - needle.length) {
+    const idx = haystack.indexOf(needle, from);
+    if (idx === -1) return false;
+    const beforeOk = idx === 0 || haystack.charCodeAt(idx - 1) === 32;
+    const afterIdx = idx + needle.length;
+    const afterOk = afterIdx === haystack.length || haystack.charCodeAt(afterIdx) === 32;
+    if (beforeOk && afterOk) return true;
+    from = idx + 1;
+  }
+  return false;
 }
 
 export function pantryNamesMatch(pantryName: string, ingredientName: string): boolean {
   const pantry = normalizePantryName(pantryName);
   const ingredient = normalizePantryName(ingredientName);
   if (!pantry || !ingredient) return false;
-  if (pantry === ingredient) return true;
-
-  const asWholePhrase = (needle: string, haystack: string): boolean => {
-    const pattern = new RegExp(`(?:^|\\s)${escapeRegExp(needle)}(?:\\s|$)`);
-    return pattern.test(haystack);
-  };
-
-  return asWholePhrase(pantry, ingredient) || asWholePhrase(ingredient, pantry);
+  return hasWholePhrase(pantry, ingredient) || hasWholePhrase(ingredient, pantry);
 }
 
-export function scorePantryCoverage(
+export type PantryMatcher = {
+  normalized: string[];
+  exact: Set<string>;
+  byToken: Map<string, string[]>;
+};
+
+export function buildPantryMatcher(pantryNames: string[]): PantryMatcher {
+  const normalized: string[] = [];
+  const exact = new Set<string>();
+  const byToken = new Map<string, string[]>();
+  for (const name of pantryNames) {
+    const value = normalizePantryName(name);
+    if (!value) continue;
+    normalized.push(value);
+    exact.add(value);
+    for (const token of value.split(' ')) {
+      if (!token) continue;
+      const list = byToken.get(token);
+      if (list) list.push(value);
+      else byToken.set(token, [value]);
+    }
+  }
+  return { normalized, exact, byToken };
+}
+
+function candidatesForIngredient(matcher: PantryMatcher, ingredientNormalized: string): string[] {
+  const tokens = ingredientNormalized.split(' ').filter(Boolean);
+  if (tokens.length === 0) return [];
+  if (tokens.length === 1) return matcher.byToken.get(tokens[0]!) ?? [];
+
+  let best: string[] | null = null;
+  for (const token of tokens) {
+    const list = matcher.byToken.get(token);
+    if (!list || list.length === 0) continue;
+    if (!best || list.length < best.length) best = list;
+  }
+  return best ?? matcher.normalized;
+}
+
+function pantryMatchesNormalized(matcher: PantryMatcher, ingredientNormalized: string): boolean {
+  if (!ingredientNormalized) return false;
+  if (matcher.exact.has(ingredientNormalized)) return true;
+
+  const candidates = candidatesForIngredient(matcher, ingredientNormalized);
+  for (const pantry of candidates) {
+    if (hasWholePhrase(pantry, ingredientNormalized) || hasWholePhrase(ingredientNormalized, pantry)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function scorePantryCoverageWithMatcher(
   ingredientNames: string[],
-  pantryNames: string[],
+  matcher: PantryMatcher,
 ): PantryCoverage {
   const ingredients = ingredientNames.map((n) => n.trim()).filter(Boolean);
-  const pantry = pantryNames.map((n) => n.trim()).filter(Boolean);
-
   if (ingredients.length === 0) {
     return {
       matchedCount: 0,
@@ -51,12 +106,22 @@ export function scorePantryCoverage(
     };
   }
 
+  if (matcher.normalized.length === 0) {
+    return {
+      matchedCount: 0,
+      totalIngredients: ingredients.length,
+      ratio: 0,
+      matchedNames: [],
+      missingNames: ingredients.slice(),
+    };
+  }
+
   const matchedNames: string[] = [];
   const missingNames: string[] = [];
 
   for (const ingredient of ingredients) {
-    const hit = pantry.some((item) => pantryNamesMatch(item, ingredient));
-    if (hit) {
+    const normalized = normalizePantryName(ingredient);
+    if (pantryMatchesNormalized(matcher, normalized)) {
       matchedNames.push(ingredient);
     } else {
       missingNames.push(ingredient);
@@ -71,6 +136,13 @@ export function scorePantryCoverage(
     matchedNames,
     missingNames,
   };
+}
+
+export function scorePantryCoverage(
+  ingredientNames: string[],
+  pantryNames: string[],
+): PantryCoverage {
+  return scorePantryCoverageWithMatcher(ingredientNames, buildPantryMatcher(pantryNames));
 }
 
 export function formatPantryCoverageLabel(coverage: PantryCoverage): string {

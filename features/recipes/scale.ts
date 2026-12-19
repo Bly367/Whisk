@@ -1,28 +1,46 @@
 
 export type UnitSystem = 'original' | 'metric' | 'imperial';
 
+const UNICODE_FRACTIONS: Record<string, number> = {
+  '⅛': 1 / 8,
+  '¼': 1 / 4,
+  '⅓': 1 / 3,
+  '⅜': 3 / 8,
+  '½': 1 / 2,
+  '⅝': 5 / 8,
+  '⅔': 2 / 3,
+  '¾': 3 / 4,
+  '⅞': 7 / 8,
+};
+
+const UNICODE_QTY = /^(\d+)?\s*([⅛¼⅓⅜½⅝⅔¾⅞])$/;
+const MIXED_QTY = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/;
+const FRAC_QTY = /^(\d+)\s*\/\s*(\d+)$/;
+
+const FORMAT_FRACTIONS: [number, string][] = [
+  [0, ''],
+  [1 / 8, '1/8'],
+  [1 / 4, '1/4'],
+  [1 / 3, '1/3'],
+  [3 / 8, '3/8'],
+  [1 / 2, '1/2'],
+  [5 / 8, '5/8'],
+  [2 / 3, '2/3'],
+  [3 / 4, '3/4'],
+  [7 / 8, '7/8'],
+];
+
 export function parseQuantity(raw: string | null | undefined): number | null {
   if (!raw) return null;
   const text = raw.trim().toLowerCase().replace(/,/g, '');
   if (!text) return null;
 
-  const unicodeFractions: Record<string, number> = {
-    '⅛': 1 / 8,
-    '¼': 1 / 4,
-    '⅓': 1 / 3,
-    '⅜': 3 / 8,
-    '½': 1 / 2,
-    '⅝': 5 / 8,
-    '⅔': 2 / 3,
-    '¾': 3 / 4,
-    '⅞': 7 / 8,
-  };
-  const unicode = text.match(/^(\d+)?\s*([⅛¼⅓⅜½⅝⅔¾⅞])$/);
+  const unicode = text.match(UNICODE_QTY);
   if (unicode) {
-    return Number(unicode[1] ?? 0) + unicodeFractions[unicode[2]];
+    return Number(unicode[1] ?? 0) + UNICODE_FRACTIONS[unicode[2]!];
   }
 
-  const mixed = text.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  const mixed = text.match(MIXED_QTY);
   if (mixed) {
     const whole = Number(mixed[1]);
     const num = Number(mixed[2]);
@@ -31,7 +49,7 @@ export function parseQuantity(raw: string | null | undefined): number | null {
     return whole + num / den;
   }
 
-  const frac = text.match(/^(\d+)\s*\/\s*(\d+)$/);
+  const frac = text.match(FRAC_QTY);
   if (frac) {
     const num = Number(frac[1]);
     const den = Number(frac[2]);
@@ -53,22 +71,9 @@ export function formatQuantity(value: number): string {
   const whole = Math.floor(nearest + 1e-9);
   const frac = nearest - whole;
 
-  const fractions: [number, string][] = [
-    [0, ''],
-    [1 / 8, '1/8'],
-    [1 / 4, '1/4'],
-    [1 / 3, '1/3'],
-    [3 / 8, '3/8'],
-    [1 / 2, '1/2'],
-    [5 / 8, '5/8'],
-    [2 / 3, '2/3'],
-    [3 / 4, '3/4'],
-    [7 / 8, '7/8'],
-  ];
-
-  let best = fractions[0];
+  let best = FORMAT_FRACTIONS[0]!;
   let bestDelta = Math.abs(frac - best[0]);
-  for (const candidate of fractions) {
+  for (const candidate of FORMAT_FRACTIONS) {
     const delta = Math.abs(frac - candidate[0]);
     if (delta < bestDelta) {
       best = candidate;
