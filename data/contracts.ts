@@ -1,12 +1,6 @@
-/**
- * Shared domain contracts for Whisk workstreams (W3–W7).
- * Import from `@/data` or `@/data/contracts` — do not redefine these shapes in feature modules.
- */
 
-/** Local persistence outcome. Cloud sync is future; never treat as cloud success. */
 export type LocalSyncStatus = 'synced_local' | 'pending' | 'needs_attention';
 
-/** Maps to SyncStatusBanner presentation (honest local states only). */
 export type SyncBannerStatus =
   'saved_locally' | 'syncing' | 'synced' | 'needs_attention' | 'offline';
 
@@ -57,9 +51,7 @@ export type Recipe = {
   updatedAt: string;
   localRevision: number;
   syncStatus: LocalSyncStatus;
-  /** Phase 2 tenant — null for guest/local-only rows. */
   householdId: string | null;
-  /** Set by sync layer after remote accept; null until then. */
   remoteId: string | null;
 };
 
@@ -68,7 +60,6 @@ export type RecipeWithIngredients = Recipe & {
   tagIds: string[];
 };
 
-/** List-row shape: ingredients loaded in one query (no N+1). */
 export type RecipeListItem = Recipe & {
   ingredientNames: string[];
   tagNames: string[];
@@ -89,7 +80,6 @@ export type RecipeCreateInput = {
   isFavorite?: boolean;
   ingredients?: IngredientInput[];
   tagIds?: string[];
-  /** Optional household tenancy for sync-ready local rows. */
   householdId?: string | null;
 };
 
@@ -120,9 +110,7 @@ export type MealPlan = {
   updatedAt: string;
   deletedAt: string | null;
   syncStatus: LocalSyncStatus;
-  /** Phase 2 tenant — null for guest/local-only rows. */
   householdId: string | null;
-  /** Set by sync layer after remote accept; null until then. */
   remoteId: string | null;
 };
 
@@ -150,9 +138,7 @@ export type GroceryList = {
   updatedAt: string;
   deletedAt: string | null;
   syncStatus: LocalSyncStatus;
-  /** Phase 2 tenant — null for guest/local-only rows. */
   householdId: string | null;
-  /** Set by sync layer after remote accept; null until then. */
   remoteId: string | null;
 };
 
@@ -199,8 +185,6 @@ export type AutosaveResult = {
   recipe: RecipeWithIngredients;
   persistedAt: string;
 };
-
-/* ---- P2-W2 contracts (households, pantry, templates, leftovers, compat) ---- */
 
 export type HouseholdMemberRole = 'owner' | 'member' | 'viewer';
 

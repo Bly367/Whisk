@@ -56,7 +56,6 @@ export type AutoImportResult =
       actions: ['try_again', 'choose_video', 'manual'];
       hints?: string[];
       diagnostics: ImportDiagnostic[];
-      /** Short step summary safe to show in release builds, e.g. `ig: share=url page=login_wall …`. */
       code?: string;
     };
 type ImportTrace = { prefix: string; parts: string[] };
@@ -79,7 +78,6 @@ export async function runAutoImport(
 ): Promise<AutoImportResult> {
   const diagnostics: ImportDiagnostic[] = [];
   const trace: ImportTrace = { prefix: 'share', parts: [] };
-  // LLM-backed parsing across caption/subtitle/whisper gets at most ~30 seconds per import.
   const parseBudget: ParseRecipeBudget = { remaining: MAX_LLM_PARSES_PER_IMPORT, deadline: undefined };
   let result: AutoImportResult;
   try {
@@ -119,7 +117,6 @@ async function runAutoImportUnsafe(
   trace: ImportTrace,
 ): Promise<AutoImportResult> {
   onStage('receiving');
-  // Instagram's share sheet sends the Reel URL alongside the video file; read the caption first.
   const isInstagram = isInstagramUrl(payload.url);
   const isLocal = Boolean(payload.videoPath) && !isInstagram;
   const sharedWithoutUrls = payload.sharedText?.replace(/https?:\/\/\S+/gi, '').trim();

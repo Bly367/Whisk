@@ -256,7 +256,6 @@ export default function PlanScreen() {
     if (!entryAction) return;
     const sourceDate = entryAction.planDate;
     setLeftoversSource(entryAction);
-    // Never fall back to an earlier weekday (e.g. Monday when source is Sunday).
     setLeftoversDate(defaultLaterTargetDate(sourceDate, days));
     setLeftoversSlot('lunch');
     setEntryAction(null);

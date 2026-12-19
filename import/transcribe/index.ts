@@ -1,7 +1,3 @@
-/**
- * Video transcription pipeline for social media recipe imports.
- * Extracts audio from video, transcribes with Whisper, feeds into recipe parser.
- */
 
 import { extractAudioFromVideo, cleanupAudioFile } from './audioExtract';
 import { transcribeAudio, checkWhisperModelStatus, downloadWhisperModel } from './whisper';
@@ -17,14 +13,6 @@ export type TranscribeVideoError = {
   details?: AudioExtractError | WhisperError;
 };
 
-/**
- * Full pipeline: Video → Audio → Transcript.
- * Handles cleanup automatically.
- *
- * @param videoPath - Local file path to video file
- * @param options - Transcription options
- * @returns Transcript text ready for recipe parser
- */
 export async function transcribeVideo(
   videoPath: string,
   options?: {
@@ -39,7 +27,6 @@ export async function transcribeVideo(
   | { ok: true; transcript: string; metadata: WhisperTranscriptResult }
   | { ok: false; error: TranscribeVideoError }
 > {
-  // Step 1: Extract audio from video
   options?.onProgress?.('extracting', 0);
 
   const audioResult = await extractAudioFromVideo(videoPath);
@@ -59,7 +46,6 @@ export async function transcribeVideo(
   const { audioPath } = audioResult.result;
 
   try {
-    // Step 2: Transcribe audio with Whisper
     const transcriptResult = await transcribeAudio(audioPath, {
       language: options?.language,
       modelSize: options?.modelSize,
@@ -87,7 +73,6 @@ export async function transcribeVideo(
       metadata: transcriptResult.result,
     };
   } finally {
-    // Always cleanup extracted audio file
     await cleanupAudioFile(audioPath);
   }
 }

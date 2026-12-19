@@ -1,4 +1,3 @@
-/** Monday-based week helpers for meal plans (`YYYY-MM-DD`). */
 
 import { addDays, parseDateOnly, toDateOnly } from '@/lib/dates';
 

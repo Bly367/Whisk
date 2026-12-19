@@ -5,7 +5,6 @@ import type { SyncBannerStatus } from '@/data/contracts';
 import { radius, spacing } from '@/constants/tokens';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** @deprecated Prefer `SyncBannerStatus` from `@/data/contracts`. */
 export type SyncStatus = SyncBannerStatus;
 
 const STATUS_COPY: Record<SyncBannerStatus, string> = {
@@ -21,10 +20,6 @@ export type SyncStatusBannerProps = {
   testID?: string;
 };
 
-/**
- * Visible sync-status chrome for local-first trust UX.
- * Driven by `useSyncStatusStore` (local persist outcomes). Never fakes cloud sync.
- */
 export function SyncStatusBanner({
   status = 'saved_locally',
   testID = 'sync-status-banner',

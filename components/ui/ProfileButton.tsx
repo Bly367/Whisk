@@ -13,9 +13,6 @@ const profileIcon = {
   web: 'account_circle' as AndroidSymbol,
 };
 
-/**
- * Profile / settings entry — not a sixth tab.
- */
 export function ProfileButton() {
   const { colors } = useTheme();
 

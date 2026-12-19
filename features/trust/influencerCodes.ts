@@ -1,33 +1,15 @@
-/**
- * Influencer promo codes and admin unlock codes.
- *
- * Discount codes drop the one-time unlock price (default $6.99 → $4.99).
- * Admin codes grant influencers unlimited access without payment.
- *
- * Add new influencers by appending to INFLUENCER_CODE_REGISTRY — no UI changes required.
- */
 
 import { PAYMENT, type Entitlement, type UnlockPricing } from '@/features/trust/freeTier';
 
 export type InfluencerCodeKind = 'discount' | 'admin';
 
 export type InfluencerCodeDefinition = {
-  /** Display / storage form; matching is case-insensitive. */
   code: string;
-  /** Stable id for analytics / attribution. */
   influencerId: string;
   kind: InfluencerCodeKind;
-  /**
-   * Discount codes only: one-time price in cents after redeem.
-   * Defaults to PAYMENT.discountedPriceCents ($4.99).
-   */
   discountedPriceCents?: number;
 };
 
-/**
- * Extensible registry. Give each influencer their own discount and/or admin code.
- * Keep codes unique across kinds.
- */
 export const INFLUENCER_CODE_REGISTRY: readonly InfluencerCodeDefinition[] = [
   {
     code: 'WHISK499',
@@ -101,10 +83,6 @@ export function formatUsdFromCents(cents: number): string {
   return `$${dollars.toFixed(2)}`;
 }
 
-/**
- * Validate and describe redeeming a code. Does not mutate session state —
- * call sessionStore.applyInfluencerCode after a successful result.
- */
 export function redeemInfluencerCode(
   raw: string,
   options: { currentEntitlement?: Entitlement } = {},

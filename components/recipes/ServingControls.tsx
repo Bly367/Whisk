@@ -94,7 +94,6 @@ export function IngredientLine({
 }: IngredientLineProps) {
   const { colors } = useTheme();
   const scaled = scaleQuantityDisplay(quantity, baseServings, targetServings);
-  // Always show the recipe’s written unit — no label remap without conversion.
   const displayUnit = unit?.trim() || null;
 
   const amount = [scaled.scaled, displayUnit].filter(Boolean).join(' ');

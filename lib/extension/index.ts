@@ -1,9 +1,3 @@
-/**
- * P2-W7 — Browser extension & desktop/web contracts.
- *
- * Extension capture → validated message → import preview path.
- * Web/desktop is a capture/preview relay — not domain SOT without P2-W1/W2 sync.
- */
 
 export {
   BROWSER_EXTENSION_ADAPTER_ID,

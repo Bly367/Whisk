@@ -1,7 +1,3 @@
-/**
- * Lightweight aisle assignment for grocery grouping.
- * Prefer ingredient.aisle when set; otherwise keyword heuristics.
- */
 
 export const AISLE_ORDER = [
   'Produce',
@@ -62,8 +58,6 @@ export function resolveAisle(name: string, hint?: string | null): AisleName {
   if (trimmed) {
     const match = AISLE_ORDER.find((a) => a.toLowerCase() === trimmed.toLowerCase());
     if (match) return match;
-    // Preserve custom aisle labels as Other bucket label via passthrough —
-    // callers store the hint string; grouping still works.
     return trimmed as AisleName;
   }
 

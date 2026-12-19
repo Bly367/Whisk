@@ -18,10 +18,6 @@ type LibraryStore = LibraryFilterState & {
   clearFilters: () => void;
 };
 
-/**
- * Preserves Recipes-tab search/filter/sort when switching tabs.
- * Domain data stays in SQLite; this is UI session only.
- */
 export const useRecipeLibraryStore = create<LibraryStore>((set, get) => ({
   ...DEFAULT_LIBRARY_FILTERS,
   setSearch: (search) => set({ search }),

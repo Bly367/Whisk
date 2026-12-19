@@ -23,11 +23,6 @@ type Props = {
   recipeId: string;
 };
 
-/**
- * Multi-timer strip for cook mode. Completion uses visual banner + live region +
- * one-shot audible/haptic (expo-audio ding + Vibration) on rising completionSignaled.
- * Pause/resume helpers exist on the session store; UI keeps add/dismiss for large-target hands-free.
- */
 export function CookTimersPanel({ recipeId }: Props) {
   const { colors } = useTheme();
   const beginSession = useCookTimerSession((s) => s.beginSession);

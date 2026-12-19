@@ -6,7 +6,6 @@ const defaultAdapters: ImportAdapter[] = [websiteAdapter, ocrAdapter];
 
 let adapters: ImportAdapter[] = [...defaultAdapters];
 
-/** Replace the adapter list (tests / future remote parsers). */
 export function setImportAdapters(next: ImportAdapter[]): void {
   adapters = next;
 }
@@ -23,10 +22,6 @@ export function getImportAdapter(id: string): ImportAdapter | undefined {
   return adapters.find((adapter) => adapter.id === id);
 }
 
-/**
- * Pick the first adapter that can handle the input.
- * Prefer an explicit adapterId when the Add tab already chose a path.
- */
 export async function runImport(
   input: ImportAdapterInput,
   adapterId?: string,

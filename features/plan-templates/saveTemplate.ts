@@ -16,9 +16,6 @@ export type SaveSelectionAsTemplateInput = {
   householdId?: string | null;
 };
 
-/**
- * Persist the full week plan as a reusable template (relative day offsets).
- */
 export function saveWeekAsTemplate(
   repos: Pick<Repositories, 'templates'>,
   input: SaveWeekAsTemplateInput,
@@ -35,10 +32,6 @@ export function saveWeekAsTemplate(
   });
 }
 
-/**
- * Persist only the selected meal-plan entries as a template.
- * Day offsets are relative to `weekStart`.
- */
 export function saveSelectionAsTemplate(
   repos: Pick<Repositories, 'templates' | 'mealPlans'>,
   input: SaveSelectionAsTemplateInput,

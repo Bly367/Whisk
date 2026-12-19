@@ -1,21 +1,13 @@
-/**
- * P2-W8 — pure cooking timer helpers (multi-timer concurrency + completion).
- * Keep side effects (audio/haptics) in the UI layer; this module owns state math.
- */
 
 export type CookTimerStatus = 'running' | 'paused' | 'completed';
 
 export type CookTimer = {
   id: string;
   label: string;
-  /** Original duration when started or last resumed. */
   durationMs: number;
-  /** Wall-clock ms when the current running segment started. */
   startedAt: number;
-  /** Remaining ms when paused (ignored while running). */
   remainingMs: number;
   status: CookTimerStatus;
-  /** True once when a timer hits zero until the cook acknowledges it. */
   completionSignaled: boolean;
 };
 
@@ -52,7 +44,6 @@ function tickOne(timer: CookTimer, nowMs: number): CookTimer {
   const remaining = Math.max(0, timer.durationMs - elapsed);
 
   if (remaining === 0) {
-    // First tick that crosses zero sets completionSignaled; later ticks keep it.
     return {
       ...timer,
       remainingMs: 0,
@@ -104,10 +95,6 @@ export function formatTimerRemaining(remainingMs: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-/**
- * Rising-edge detector for audible/haptic completion feedback.
- * Fire only when completionSignaled flips false→true (or undefined→true).
- */
 export function shouldSignalAudio(
   prevCompletionSignaled: boolean | undefined,
   nextCompletionSignaled: boolean,
@@ -115,7 +102,6 @@ export function shouldSignalAudio(
   return nextCompletionSignaled === true && prevCompletionSignaled !== true;
 }
 
-/** Timers that crossed into completionSignaled since the previous snapshot. */
 export function collectTimersNeedingAudibleCue(
   previous: readonly CookTimer[],
   next: readonly CookTimer[],

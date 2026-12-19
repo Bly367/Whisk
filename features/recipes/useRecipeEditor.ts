@@ -106,14 +106,8 @@ export type UseRecipeEditorResult = {
   softDelete: () => void;
 };
 
-/**
- * Manual recipe editor with autosave.
- * Always reuses the recipe id returned from the first `saveDraft` so
- * anonymous drafts never fork into duplicates (W2 race fix contract).
- */
 export function useRecipeEditor(initialId?: string | null): UseRecipeEditorResult {
   const autosaveRef = useRef<RecipeAutosave | null>(null);
-  /** Authoritative id for subsequent saves — set from first saveDraft result. */
   const recipeIdRef = useRef<string | null>(initialId ?? null);
   const draftRef = useRef<EditorDraft>(emptyDraft());
   const readyRef = useRef(false);
@@ -175,8 +169,6 @@ export function useRecipeEditor(initialId?: string | null): UseRecipeEditorResul
     const prepMinutes = next.prepMinutes.trim() ? Number(next.prepMinutes) : null;
     const cookMinutes = next.cookMinutes.trim() ? Number(next.cookMinutes) : null;
 
-    // Prefer the id from the first successful saveDraft; fall back to W2
-    // sessionAnonymousDraftId so stale closures cannot fork a second draft.
     const knownId = recipeIdRef.current ?? autosave.getSessionDraftId() ?? undefined;
 
     setSaving(true);
@@ -246,7 +238,6 @@ export function useRecipeEditor(initialId?: string | null): UseRecipeEditorResul
     const autosave = autosaveRef.current;
     if (!autosave) return null;
 
-    // Flush any pending draft using the known id, then publish.
     await saveChainRef.current;
     const current = draftRef.current;
     await persist(current);

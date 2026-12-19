@@ -28,9 +28,7 @@ export type SessionState = {
   setMode: (mode: SessionMode) => Promise<void>;
   recordImportStarted: () => Promise<void>;
   setDowngraded: (value: boolean) => Promise<void>;
-  /** Simulate a successful one-time purchase at the current (possibly discounted) price. */
   unlockWithPurchase: () => Promise<void>;
-  /** Clear paid unlock (not admin). Used for downgrade simulation. */
   clearPaidUnlock: () => Promise<void>;
   applyInfluencerCode: (raw: string) => Promise<RedeemCodeResult>;
   clearDiscountCode: () => Promise<void>;
@@ -48,7 +46,6 @@ type PersistedSession = {
   usage: FreeTierUsage;
   entitlement?: Entitlement;
   unlockPricing?: UnlockPricing;
-  /** Legacy field from earlier builds; migrated on hydrate. */
   appliedDiscountCode?: string | null;
 };
 
@@ -136,7 +133,6 @@ export const useSessionStore = create<SessionState>((set, get) => ({
         return;
       }
     } catch {
-      // Fall through to defaults — guest mode always works offline.
     }
     set({
       hydrated: true,

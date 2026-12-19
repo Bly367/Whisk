@@ -17,7 +17,6 @@ import {
 
 export const PAPRIKA_ADAPTER_ID = 'compat-paprika' as const;
 
-/** Paprika recipe object (uncompressed .paprikarecipe JSON). */
 export type PaprikaRecipeJson = {
   uid?: string;
   name?: string;

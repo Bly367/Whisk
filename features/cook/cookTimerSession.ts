@@ -1,6 +1,3 @@
-/**
- * P2-W8 — in-session multi-timer state for cook mode (UI/session only; not a recipe DB).
- */
 import { create } from 'zustand';
 
 import {
@@ -15,18 +12,15 @@ import {
 type CookTimerSessionState = {
   recipeId: string | null;
   timers: CookTimer[];
-  /** Bind timers to a cook session; clears when recipe changes. */
   beginSession: (recipeId: string) => void;
   endSession: () => void;
   addTimer: (input: { label: string; durationMs: number; nowMs?: number }) => string;
   removeTimer: (id: string) => void;
-  /** Available for future UI; cook panel currently focuses on add/dismiss for large targets. */
   pauseTimer: (id: string, nowMs?: number) => void;
   resumeTimer: (id: string, nowMs?: number) => void;
   tick: (nowMs?: number) => void;
   acknowledgeCompletion: (id: string) => void;
   clearCompleted: () => void;
-  /** Test helper */
   replaceTimersForTests: (timers: CookTimer[], recipeId?: string | null) => void;
 };
 

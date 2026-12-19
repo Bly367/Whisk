@@ -225,7 +225,6 @@ export function createRecipeRepository(db: DbClient) {
       }
     },
 
-    /** Soft-delete into trash. */
     softDelete(id: string): void {
       const now = nowIso();
       try {
@@ -277,10 +276,6 @@ export function createRecipeRepository(db: DbClient) {
       return this.list({ includeDeleted: true, status: 'any' }).filter((r) => r.deletedAt !== null);
     },
 
-    /**
-     * Efficient list: one recipe query + batched ingredient/tag aggregation
-     * (no per-row queries).
-     */
     list(query: RecipeListQuery = {}): RecipeListItem[] {
       const {
         search,

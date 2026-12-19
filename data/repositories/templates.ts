@@ -122,7 +122,6 @@ export function createMealPlanTemplateRepository(db: DbClient) {
       }, 'Could not save meal plan template');
     },
 
-    /** Create a template from an explicit entry list (selection / partial week). */
     createFromEntries(input: {
       name: string;
       sourceMealPlanId?: string | null;

@@ -63,7 +63,6 @@ export async function sweepShareCache(): Promise<void> {
     const directory = cacheDir();
     for (const item of directory.list()) item.delete();
   } catch {
-    // Cache cleanup is best-effort.
   }
 }
 
@@ -103,7 +102,7 @@ export async function videoFromUrl(
     const downloadPromise = Promise.resolve(download);
     void downloadPromise.then(async (lateFile) => {
       if (timedOut) {
-        try { await (deps.removeFile?.(lateFile.uri) ?? lateFile.delete?.()); } catch { /* best effort */ }
+        try { await (deps.removeFile?.(lateFile.uri) ?? lateFile.delete?.()); } catch { }
       }
     }).catch(() => {});
     const timeout = new Promise<never>((_, reject) => {
@@ -116,7 +115,6 @@ export async function videoFromUrl(
       if (file?.uri && file.uri !== destination.uri)
         await (deps.removeFile?.(file.uri) ?? file.delete?.());
     } catch {
-      // Cleanup is best-effort when a native download failed or timed out.
     }
     if (error instanceof Error && error.message === 'timeout')
       return { ok: false, reason: 'timeout' };
@@ -130,7 +128,6 @@ export async function videoFromUrl(
     try {
       await (deps.removeFile?.(uri) ?? file?.delete?.());
     } catch {
-      // Cleanup is best-effort.
     }
   };
   try {

@@ -263,16 +263,11 @@ export function createGroceryRepository(db: DbClient) {
       }, 'Could not delete grocery item');
     },
 
-    /** Include soft-deleted rows (realtime LWW / restore). */
     getItemById(id: string): GroceryItem | null {
       const row = db.get<ItemRow>(`SELECT * FROM grocery_items WHERE id = ?`, [id]);
       return row ? mapGroceryItem(row) : null;
     },
 
-    /**
-     * Upsert a synced grocery item by stable id (P2-W3 realtime apply).
-     * Preserves the remote `updatedAt` for conflict comparisons.
-     */
     upsertSyncedItem(
       listId: string,
       input: {
@@ -383,7 +378,6 @@ export function createGroceryRepository(db: DbClient) {
       }, 'Could not apply grocery sync');
     },
 
-    /** Apply remote reorder positions (P2-W3). */
     reorderItems(
       listId: string,
       positions: { itemId: string; position: number }[],
@@ -413,7 +407,6 @@ export function createGroceryRepository(db: DbClient) {
       }, 'Could not reorder grocery items');
     },
 
-    /** Undo soft-delete or restore a completed item to active. */
     restoreItem(id: string): GroceryItem {
       return withLocalPersist(() => {
         const now = nowIso();
@@ -457,7 +450,6 @@ export function createGroceryRepository(db: DbClient) {
       }, 'Could not delete grocery list');
     },
 
-    /** Restore a soft-deleted grocery list (undo replace / delete). */
     restoreList(id: string): GroceryListWithItems {
       const existing = db.get<ListRow>(`SELECT * FROM grocery_lists WHERE id = ?`, [id]);
       if (!existing) {

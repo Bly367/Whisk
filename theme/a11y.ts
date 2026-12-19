@@ -4,7 +4,6 @@ import { touchTarget } from '@/constants/tokens';
 
 export const minTouchSize = Platform.OS === 'ios' ? touchTarget.ios : touchTarget.min;
 
-/** Style helpers for interactive controls that meet platform touch guidance. */
 export const hitSlop = {
   top: 8,
   bottom: 8,

@@ -6,15 +6,10 @@ import {
 
 export type ReplaceGroceryResult = {
   created: GroceryListWithItems;
-  /** Prior active list id retired only after create succeeds; null if none. */
   replacedListId: string | null;
   replacedListName: string | null;
 };
 
-/**
- * Create the new list first, then soft-delete the prior active list.
- * Ordering guarantees the old list survives if create throws.
- */
 export function replaceGroceryListFromPreview(
   grocery: Repositories['grocery'],
   preview: GroceryGeneratePreview,
@@ -29,9 +24,6 @@ export function replaceGroceryListFromPreview(
   return { created, replacedListId, replacedListName };
 }
 
-/**
- * Undo a replace-generate: soft-delete the new list and restore the prior one.
- */
 export function undoReplaceGroceryList(
   grocery: Repositories['grocery'],
   params: { newListId: string; previousListId: string },

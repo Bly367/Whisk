@@ -41,9 +41,6 @@ function toExportRecipe(
   };
 }
 
-/**
- * Build a format-specific export pack and persist it via CompatRepository.
- */
 export function buildCompatExportPack(input: BuildCompatExportPackInput): CompatExportPack {
   const adapter = getCompatAdapterForFormat(input.format);
   if (!adapter) {

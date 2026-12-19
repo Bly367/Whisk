@@ -3,10 +3,6 @@ import { create } from 'zustand';
 import { addDays, startOfWeekMonday } from '@/lib/dates';
 import type { MealSlot } from '@/data/contracts';
 
-/**
- * Plan tab UI/session only — week selection survives tab switches.
- * Meal plan rows live in SQLite via `mealPlans`.
- */
 export type PlanUiState = {
   weekStart: string;
   setWeekStart: (weekStart: string) => void;

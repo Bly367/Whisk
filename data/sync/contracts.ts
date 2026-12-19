@@ -1,16 +1,10 @@
-/**
- * P2-W1 published sync & auth contracts.
- * Later workstreams (P2-W2…W7) should depend on these shapes — not on stub internals.
- */
 
-/** Local-first identity: guest has no user; signed-in always has an id. */
 export type AuthUser = {
   id: string;
   email: string | null;
   displayName: string | null;
 };
 
-/** Session / refresh tokens — store only via SecureTokenStorage. */
 export type AuthTokens = {
   accessToken: string;
   refreshToken: string;
@@ -19,7 +13,6 @@ export type AuthTokens = {
 
 export type AuthIdentity = {
   user: AuthUser;
-  /** True when secure storage holds tokens; never log token values. */
   hasTokens: boolean;
 };
 
@@ -36,7 +29,6 @@ export type SecureTokenStorage = {
   clear(): Promise<void>;
 };
 
-/** Replaceable auth backend (stub today; Supabase/Apple/Google later). */
 export type AuthTransport = {
   signIn(credentials: SignInCredentials): Promise<{ user: AuthUser; tokens: AuthTokens }>;
   signOut(): Promise<void>;
@@ -87,11 +79,9 @@ export type SyncPullResult = {
   serverTimeIso: string;
 };
 
-/** Replaceable sync transport (stub OK until realtime backend ships). */
 export type SyncTransport = {
   push(request: SyncPushRequest, tokens: AuthTokens): Promise<SyncPushResult>;
   pull(request: SyncPullRequest, tokens: AuthTokens): Promise<SyncPullResult>;
-  /** Test/observability surface for stub implementations. */
   calls?: {
     push: { request: SyncPushRequest; tokens: AuthTokens }[];
     pull: { request: SyncPullRequest; tokens: AuthTokens }[];
@@ -104,10 +94,6 @@ export type SyncClientPullOutcome = SyncPullResult | { skipped: 'guest' };
 export type SyncClient = {
   pushPending(request: SyncPushRequest): Promise<SyncClientPushOutcome>;
   pull(request: SyncPullRequest): Promise<SyncClientPullOutcome>;
-  /**
-   * Local write first; only then attempt remote push.
-   * Never reports cloud "synced" if local persistence failed.
-   */
   persistLocalThenSync<T>(args: {
     localWrite: () => T;
     pushRequest: SyncPushRequest;

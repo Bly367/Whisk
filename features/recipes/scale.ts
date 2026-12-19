@@ -1,10 +1,6 @@
-/**
- * Serving scale helpers — keep original quantities visible when scaled.
- */
 
 export type UnitSystem = 'original' | 'metric' | 'imperial';
 
-/** Parse a common kitchen quantity string into a number (supports mixed fractions). */
 export function parseQuantity(raw: string | null | undefined): number | null {
   if (!raw) return null;
   const text = raw.trim().toLowerCase().replace(/,/g, '');
@@ -26,7 +22,6 @@ export function parseQuantity(raw: string | null | undefined): number | null {
     return Number(unicode[1] ?? 0) + unicodeFractions[unicode[2]];
   }
 
-  // Mixed number: "1 1/2"
   const mixed = text.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
   if (mixed) {
     const whole = Number(mixed[1]);
@@ -36,7 +31,6 @@ export function parseQuantity(raw: string | null | undefined): number | null {
     return whole + num / den;
   }
 
-  // Simple fraction: "3/4"
   const frac = text.match(/^(\d+)\s*\/\s*(\d+)$/);
   if (frac) {
     const num = Number(frac[1]);
@@ -50,7 +44,6 @@ export function parseQuantity(raw: string | null | undefined): number | null {
   return decimal;
 }
 
-/** Format a scaled number with light fraction preference for common values. */
 export function formatQuantity(value: number): string {
   if (!Number.isFinite(value)) return '';
   const abs = Math.abs(value);
@@ -93,7 +86,6 @@ export function formatQuantity(value: number): string {
   return `${sign}${Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/\.?0+$/, '')}`;
 }
 
-/** Format grocery quantities after callers normalize units with `normalizeUnit`. */
 export function formatQuantityForUnit(value: number, normalizedUnit: string): string {
   if (
     normalizedUnit === '' ||
@@ -115,11 +107,8 @@ export function scaleFactor(baseServings: number, targetServings: number): numbe
 }
 
 export type ScaledQuantity = {
-  /** Display quantity after scaling (null when original was non-numeric). */
   scaled: string | null;
-  /** Original quantity string from the recipe. */
   original: string | null;
-  /** True when servings differ from the recipe base and quantity was scaled. */
   isScaled: boolean;
 };
 
@@ -149,13 +138,6 @@ export function scaleQuantityDisplay(
   };
 }
 
-/**
- * Unit preference display.
- *
- * Metric / Imperial conversion is not shipped yet. Never remap unit labels
- * without converting the numeric quantity (that would lie about amounts).
- * Always return the recipe’s written unit until real conversion lands.
- */
 export function preferUnit(
   unit: string | null | undefined,
   _system: UnitSystem = 'original',
@@ -163,7 +145,6 @@ export function preferUnit(
   return unit?.trim() || null;
 }
 
-/** True when a unit system can safely change displayed amounts. */
 export function isUnitSystemAvailable(system: UnitSystem): boolean {
   return system === 'original';
 }

@@ -18,10 +18,6 @@ type SyncClientDeps = {
   getTokens: () => Promise<AuthTokens | null>;
 };
 
-/**
- * Stub transport for Phase 2 foundation — accepts all pushes, returns empty pulls.
- * Realtime household sync (P2-W3) replaces this behind the same SyncTransport contract.
- */
 export function createStubSyncTransport(): SyncTransport & {
   calls: {
     push: { request: SyncPushRequest; tokens: AuthTokens }[];
@@ -78,7 +74,6 @@ export function createSyncClient(deps: SyncClientDeps): SyncClient {
       try {
         local = withLocalPersist(localWrite);
       } catch (error) {
-        // withLocalPersist already reported needs_attention
         throw error;
       }
 
@@ -103,7 +98,6 @@ export function createSyncClient(deps: SyncClientDeps): SyncClient {
       } catch (error) {
         const detail =
           error instanceof Error ? error.message : 'Remote sync failed.';
-        // Local write already succeeded — keep lastLocalPersistAt; surface remote failure.
         useSyncStatusStore.getState().markRemoteSyncFailed(detail);
         return {
           local,
@@ -117,7 +111,6 @@ export function createSyncClient(deps: SyncClientDeps): SyncClient {
   };
 }
 
-/** Convenience: report a failed local write without a remote attempt. */
 export function reportSyncBlockedByLocalFailure(detail?: string): void {
   reportLocalPersistFailure(detail ?? 'Could not save on this device.');
 }

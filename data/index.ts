@@ -1,10 +1,3 @@
-/**
- * Whisk data layer — SQLite source of truth + repository contracts for W3–W7.
- *
- * @example
- * import { getRepositories, useSyncStatusStore } from '@/data';
- * const { recipes } = getRepositories();
- */
 
 export type * from '@/data/contracts';
 

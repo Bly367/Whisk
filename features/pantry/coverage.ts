@@ -1,12 +1,7 @@
-/**
- * Pantry ↔ recipe ingredient coverage scoring (P2-W4).
- * Matching is name-based with word boundaries (not silent substring traps).
- */
 
 export type PantryCoverage = {
   matchedCount: number;
   totalIngredients: number;
-  /** 0..1; recipes with no ingredients score 0. */
   ratio: number;
   matchedNames: string[];
   missingNames: string[];
@@ -25,7 +20,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** True when either name equals the other or appears as a whole-word phrase. */
 export function pantryNamesMatch(pantryName: string, ingredientName: string): boolean {
   const pantry = normalizePantryName(pantryName);
   const ingredient = normalizePantryName(ingredientName);

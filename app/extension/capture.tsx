@@ -26,10 +26,6 @@ function parsePayloadParam(raw: string | string[] | undefined): unknown {
   }
 }
 
-/**
- * Web/desktop + deep-link landing for browser extension captures.
- * Validates the envelope, loads import preview session, never writes SQLite here.
- */
 export default function ExtensionCaptureScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ payload?: string }>();

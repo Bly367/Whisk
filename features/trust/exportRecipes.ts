@@ -83,10 +83,6 @@ function toExportRecipe(
   };
 }
 
-/**
- * Build a portable JSON export from the offline reader + tag repo.
- * Available anytime, including after free-tier downgrade.
- */
 export function buildRecipeExport(options: {
   reader: OfflineReader;
   tags: Tag[];
@@ -120,7 +116,6 @@ export function exportPayloadToJson(payload: WhiskExportPayload): string {
   return `${JSON.stringify(payload, null, 2)}\n`;
 }
 
-/** Convenience for screens that already hold repositories. */
 export function buildExportFromRepos(
   repos: Repositories,
   reader: OfflineReader,

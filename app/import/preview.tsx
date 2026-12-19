@@ -17,9 +17,6 @@ import {
 } from '@/import';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/**
- * Editable import preview — required before any SQLite write.
- */
 export default function ImportPreviewScreen() {
   const { colors } = useTheme();
   const draft = useImportSessionStore((s) => s.draft);
@@ -98,7 +95,6 @@ export default function ImportPreviewScreen() {
       const message =
         error instanceof ImportCommitError ? error.message : 'Could not save. Nothing was stored.';
       setSaveError(message);
-      // Keep draft in preview — never clear on validation failure.
       useImportSessionStore.setState({ phase: 'preview' });
     }
   };

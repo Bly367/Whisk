@@ -1,8 +1,3 @@
-/**
- * SECURITY.md §5 — allowlisted schemes for untrusted compat pack URLs.
- * Accept https: and documented app scheme whisk-compat:; reject file:,
- * javascript:, data:, and anything unexpected.
- */
 
 const ALLOWED_SOURCE_PROTOCOLS = new Set(['https:', 'whisk-compat:']);
 const ALLOWED_IMAGE_PROTOCOLS = new Set(['https:']);
@@ -17,7 +12,6 @@ function parseAbsoluteUrl(raw: string): URL | null {
   }
 }
 
-/** Sanitize source_url / sourceUrl from an untrusted pack. */
 export function sanitizeCompatSourceUrl(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const url = parseAbsoluteUrl(raw);
@@ -28,7 +22,6 @@ export function sanitizeCompatSourceUrl(raw: string | null | undefined): string 
   return url.toString();
 }
 
-/** Sanitize image_url / imageUri from an untrusted pack. */
 export function sanitizeCompatImageUri(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const url = parseAbsoluteUrl(raw);

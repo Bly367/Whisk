@@ -16,7 +16,6 @@ type CookProgressState = {
   getProgress: (recipeId: string) => CookProgress | null;
   setStep: (recipeId: string, stepIndex: number) => Promise<void>;
   clearProgress: (recipeId: string) => Promise<void>;
-  /** Test helper — bypass AsyncStorage. */
   replaceAllForTests: (byRecipeId: Record<string, CookProgress>) => void;
 };
 
@@ -37,7 +36,6 @@ export const useCookProgressStore = create<CookProgressState>((set, get) => ({
         return;
       }
     } catch {
-      // Ignore corrupt storage; cook mode still starts at step 0.
     }
     set({ hydrated: true });
   },

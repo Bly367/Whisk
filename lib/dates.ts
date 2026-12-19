@@ -1,4 +1,3 @@
-/** Calendar-date helpers for `YYYY-MM-DD` values. Never add milliseconds to dates. */
 
 export function toDateOnly(date: Date): string {
   const y = date.getFullYear();
@@ -18,7 +17,6 @@ export function addDays(isoDate: string, days: number): string {
   return toDateOnly(date);
 }
 
-/** Difference between two calendar dates, independent of local DST transitions. */
 export function daysBetween(startIsoDate: string, endIsoDate: string): number {
   const toCalendarDayNumber = (isoDate: string) => {
     const [year, month, day] = isoDate.split('-').map(Number);

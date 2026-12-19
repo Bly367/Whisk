@@ -2,10 +2,6 @@ import { Stack } from 'expo-router';
 
 import { useTheme } from '@/theme/ThemeProvider';
 
-/**
- * Desktop/web + deep-link shell for extension capture (P2-W7).
- * Not a marketing rebuild of the five tabs — capture → preview only.
- */
 export default function ExtensionLayout() {
   const { colors } = useTheme();
 

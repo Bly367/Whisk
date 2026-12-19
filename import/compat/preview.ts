@@ -4,7 +4,6 @@ import type { CompatRepository } from '@/data/repositories/compat';
 import { resolveCompatAdapter } from '@/import/compat/registry';
 import type { CompatImportDraft } from '@/import/compat/types';
 
-/** Soft cap for untrusted compat pack text (SECURITY.md size guidance). */
 export const MAX_COMPAT_PAYLOAD_CHARS = 1_000_000;
 
 export type PreviewCompatImportInput = {
@@ -31,10 +30,6 @@ export type PreviewCompatImportFailure = {
 
 export type PreviewCompatImportResult = PreviewCompatImportSuccess | PreviewCompatImportFailure;
 
-/**
- * Parse a compat pack into drafts and persist a preview-only CompatImportJob.
- * Does not create recipes — caller must confirm via commitCompatImport.
- */
 export async function previewCompatImport(
   input: PreviewCompatImportInput,
 ): Promise<PreviewCompatImportResult> {

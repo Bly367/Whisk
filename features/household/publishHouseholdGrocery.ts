@@ -7,7 +7,6 @@ import {
 import { getAuthTokens, useAuthSessionStore } from '@/data/sync/authSession';
 import { getSharedGroceryRealtimeTransport } from '@/features/household/useHouseholdGrocerySync';
 
-/** Best-effort publish after a local grocery mutation on a household list. */
 export async function publishHouseholdGroceryUpsert(input: {
   householdId: string | null | undefined;
   listId: string;
@@ -45,6 +44,5 @@ export async function publishHouseholdGroceryUpsert(input: {
       deleted: input.deleted,
     });
   } catch {
-    // Local persist already succeeded; remote publish failures stay quiet (banner elsewhere).
   }
 }

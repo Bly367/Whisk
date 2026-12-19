@@ -1,7 +1,3 @@
-/**
- * Popup: ask the active tab for a draft, build the protocol envelope, open Whisk preview.
- * Final validation always happens in the Whisk app (lib/extension) — never trust page JS alone.
- */
 /* global chrome */
 
 const CAPTURE_TYPE = 'whisk.extension.capture';
@@ -35,7 +31,6 @@ function buildEnvelope(draft) {
 
 function openWhiskPreview(envelope) {
   const encoded = encodeURIComponent(JSON.stringify(envelope));
-  // whisk: app scheme (documented) — web/desktop capture route also accepts the same payload.
   const deepLink = `whisk://extension/capture?payload=${encoded}`;
   chrome.tabs.create({ url: deepLink });
 }

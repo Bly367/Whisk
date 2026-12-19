@@ -28,9 +28,7 @@ export type AuthSessionState = {
   signIn: (credentials: SignInCredentials) => Promise<void>;
   signOut: () => Promise<void>;
   getTokens: () => Promise<AuthTokens | null>;
-  /** Test-only: swap storage/transport before sign-in. */
   configureForTests: (deps: Partial<AuthSessionDeps>) => void;
-  /** Test-only: reset to guest with memory storage + stub transport. */
   resetForTests: () => Promise<void>;
 };
 
@@ -43,10 +41,6 @@ function identityFrom(user: AuthUser, hasTokens: boolean): AuthIdentity {
   return { user, hasTokens };
 }
 
-/**
- * Default stub auth transport for local/dev until a real SDK is wired.
- * Accepts any non-empty email/password (not a security boundary); does not call the network.
- */
 export function createStubAuthTransport(
   preset?: { user?: AuthUser; tokens?: AuthTokens },
 ): AuthTransport {
@@ -73,7 +67,6 @@ export function createStubAuthTransport(
       return { user, tokens };
     },
     async signOut() {
-      // No remote session to revoke in the stub.
     },
   };
 }
@@ -103,7 +96,6 @@ export const useAuthSessionStore = create<AuthSessionState>((set, get) => ({
     try {
       const tokens = await deps.storage.read();
       if (tokens) {
-        // Tokens prove a prior sign-in; full user profile can be refreshed later.
         const identity = identityFrom(
           {
             id: 'restored',
@@ -117,11 +109,8 @@ export const useAuthSessionStore = create<AuthSessionState>((set, get) => ({
         return;
       }
     } catch {
-      // Secure store unavailable — remain guest; local core loop still works.
     }
     set({ mode: 'guest', identity: null, hydrated: true });
-    // Align trust session (AsyncStorage mode) so a keychain wipe cannot leave
-    // the UI stuck on signed_in without tokens.
     await useSessionStore.getState().setMode('guest');
   },
 
@@ -140,7 +129,6 @@ export const useAuthSessionStore = create<AuthSessionState>((set, get) => ({
     try {
       await deps.transport.signOut();
     } catch {
-      // Still clear local tokens — fail closed for session.
     }
     await deps.storage.clear();
     set({ mode: 'guest', identity: null, hydrated: true });
@@ -152,7 +140,6 @@ export const useAuthSessionStore = create<AuthSessionState>((set, get) => ({
   },
 }));
 
-/** Imperative access for sync client wiring outside React. */
 export function getAuthTokens(): Promise<AuthTokens | null> {
   return useAuthSessionStore.getState().getTokens();
 }

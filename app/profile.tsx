@@ -100,7 +100,6 @@ export default function ProfileScreen() {
     const reader = createOfflineReader(db);
     const recipeCount = reader.listRecipes({ includeDeleted: false }).length;
 
-    // First confirmation: warn about data loss and encourage export
     Alert.alert(
       'Delete all local data?',
       recipeCount > 0
@@ -113,11 +112,9 @@ export default function ProfileScreen() {
           style: recipeCount > 0 ? 'default' : 'destructive',
           onPress: () => {
             if (recipeCount > 0) {
-              // Offer to export first
               void handleExport();
               setMessage('Export your recipes, then return here to delete.');
             } else {
-              // No recipes, proceed to second confirmation
               confirmDeletion();
             }
           },
@@ -136,7 +133,6 @@ export default function ProfileScreen() {
   }
 
   function confirmDeletion() {
-    // Second confirmation: final warning
     Alert.alert(
       'Are you absolutely sure?',
       'All your recipes, plans, and data on this device will be permanently deleted. This action cannot be undone.',

@@ -1,7 +1,3 @@
-/**
- * Type declarations for whisper.rn
- * Official types are not published yet, so we define minimal types here.
- */
 declare module 'whisper.rn' {
   export interface WhisperContext {
     id: number;

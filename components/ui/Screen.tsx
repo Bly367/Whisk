@@ -12,7 +12,6 @@ export type ScreenProps = ViewProps & {
   children: ReactNode;
   scroll?: boolean;
   showSyncStatus?: boolean;
-  /** Override store-backed status (tests / rare screen-local cases). */
   syncStatus?: SyncBannerStatus;
 };
 

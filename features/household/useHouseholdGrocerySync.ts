@@ -10,14 +10,8 @@ import {
 } from '@/data';
 import { getAuthTokens, useAuthSessionStore } from '@/data/sync/authSession';
 
-/** Process-wide in-memory bus so local multi-client tests / same-app peers can share events. */
 const sharedTransport = createInMemoryGroceryRealtimeTransport();
 
-/**
- * Subscribe to household grocery realtime when the active list is tenant-scoped
- * and the signed-in user is an active member. Applies events into local SQLite,
- * then invokes `onApplied` so Shop can refresh.
- */
 export function useHouseholdGrocerySync(input: {
   listId: string | null;
   householdId: string | null;
@@ -63,7 +57,6 @@ export function useHouseholdGrocerySync(input: {
           },
         });
       } catch {
-        // Authz / missing tokens — guest and offline shop still work without realtime.
       }
     })();
 
@@ -74,7 +67,6 @@ export function useHouseholdGrocerySync(input: {
   }, [mode, userId, householdId, listId, onApplied]);
 }
 
-/** Test/helper access to the shared in-memory bus. */
 export function getSharedGroceryRealtimeTransport() {
   return sharedTransport;
 }

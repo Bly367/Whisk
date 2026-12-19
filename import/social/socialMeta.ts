@@ -17,7 +17,6 @@ export type SocialMeta = {
   blocked?: 'login_wall' | 'http_error';
   trace?: InstagramTrace;
 };
-/** Fixed-vocabulary step outcomes; never holds URLs or caption text. */
 export type InstagramTrace = { page: string; oembed: string; embed: string; caption: 'oembed' | 'page' | 'embed' | 'none' };
 export type SocialMetaDeps = {
   fetchText?: (url: string, options?: FetchTextOptions) => Promise<FetchTextResult>;
@@ -104,7 +103,6 @@ function embedCaption(html: string): { caption: string; via: 'div' | 'json' | 'm
   const at = html.indexOf('edge_media_to_caption');
   if (at >= 0) {
     let window = html.slice(at, at + 20_000);
-    // Embed pages nest the media JSON inside a JS string, adding one level of escaping.
     if (html.slice(at - 2, at) === '\\"') window = window.replace(/\\(["\\/])/g, '$1');
     const raw = window.match(/^edge_media_to_caption":\{"edges":\[\{"node":\{"text":"((?:[^"\\]|\\.)*)"/)?.[1];
     if (raw) {
@@ -112,7 +110,6 @@ function embedCaption(html: string): { caption: string; via: 'div' | 'json' | 'm
         const text = String(JSON.parse(`"${raw}"`)).trim();
         if (text) return { caption: text, via: 'json' };
       } catch {
-        /* fall through to meta */
       }
     }
   }
@@ -184,7 +181,6 @@ export async function fetchSocialMeta(
       caption: 'none',
     };
     caption = '';
-    // The page meta is often missing or truncated; oEmbed carries the full caption with newlines.
     try {
       const oembed = await get(
         `https://www.instagram.com/api/v1/oembed/?url=${encodeURIComponent(instagramOEmbedParamUrl(url))}`,
@@ -260,7 +256,6 @@ export async function fetchSocialMeta(
       const title = JSON.parse(oembed.text).title;
       if (typeof title === 'string') caption = title;
     } catch {
-      /* page metadata is enough */
     }
     }
     const token = page.setCookie?.match(/(?:^|[,;]\s*)tt_chain_token=([^;,\s]+)/)?.[1];

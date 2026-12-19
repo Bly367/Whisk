@@ -4,7 +4,6 @@ import { createRecipeRepository } from '@/data/repositories/recipes';
 import { reportLocalPersistFailure, reportLocalPersistSuccess } from '@/data/sync/statusStore';
 
 export type AutosaveOptions = {
-  /** Debounce window in ms; default 400. Pass 0 to flush immediately. */
   debounceMs?: number;
 };
 
@@ -19,20 +18,10 @@ type Pending = {
 
 const ANON_KEY = '__new__';
 
-/**
- * Autosave helpers for recipe drafts.
- * Persists to SQLite on every flush so drafts survive backgrounding / relaunch.
- * Never reports success until local write completes.
- *
- * Anonymous drafts (no `recipeId` yet): after the first create, this session
- * remaps further no-id saves onto that same draft so stale editor closures
- * cannot spawn duplicates.
- */
 export function createRecipeAutosave(db: DbClient, options: AutosaveOptions = {}) {
   const debounceMs = options.debounceMs ?? 400;
   const recipes = createRecipeRepository(db);
   const pendingByKey = new Map<string, Pending>();
-  /** Id of the draft created while the caller still omitted recipeId. */
   let sessionAnonymousDraftId: string | null = null;
 
   function resolveRecipeId(input: AutosaveDraftInput): string | undefined {
@@ -103,11 +92,6 @@ export function createRecipeAutosave(db: DbClient, options: AutosaveOptions = {}
   }
 
   return {
-    /**
-     * Queue a draft patch. Resolves only after SQLite persistence succeeds.
-     * Concurrent edits for the same recipe coalesce to the latest patch.
-     * Omitting `recipeId` reuses the session’s anonymous draft after first create.
-     */
     saveDraft(input: AutosaveDraftInput): Promise<AutosaveResult> {
       const recipeId = resolveRecipeId(input);
       const normalized: AutosaveDraftInput = {
@@ -145,7 +129,6 @@ export function createRecipeAutosave(db: DbClient, options: AutosaveOptions = {}
       });
     },
 
-    /** Force-flush any pending draft for a recipe (or all). */
     flushNow(recipeId?: string): void {
       if (recipeId) {
         flush(recipeId);
@@ -156,7 +139,6 @@ export function createRecipeAutosave(db: DbClient, options: AutosaveOptions = {}
       }
     },
 
-    /** Id of the anonymous draft created this session, if any. */
     getSessionDraftId(): string | null {
       return sessionAnonymousDraftId;
     },

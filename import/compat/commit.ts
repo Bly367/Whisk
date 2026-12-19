@@ -85,7 +85,6 @@ function findExistingRecipe(
       const draftUrl = draft.sourceUrl;
       const existing = full.sourceUrl;
       if (!existing) continue;
-      // Compare without our compat uid query param.
       const normalize = (raw: string) => {
         try {
           const url = new URL(raw);
@@ -113,7 +112,6 @@ export type CommitCompatImportInput = {
   recipesRepo: RecipeRepository;
   compatRepo: CompatRepository;
   matchExistingBy?: CompatMatchExistingBy;
-  /** Default: skip — never silently overwrite user edits. */
   conflictPolicy?: CompatConflictPolicy;
 };
 
@@ -122,10 +120,6 @@ export type CommitCompatImportResult = {
   skipped: CompatSkippedImport[];
 };
 
-/**
- * Persist recipes only after preview confirmation.
- * Default conflict policy skips matches (especially user-edited rows).
- */
 export function commitCompatImport(input: CommitCompatImportInput): CommitCompatImportResult {
   const matchExistingBy = input.matchExistingBy ?? 'none';
   const conflictPolicy = input.conflictPolicy ?? 'skip';
@@ -149,7 +143,6 @@ export function commitCompatImport(input: CommitCompatImportInput): CommitCompat
         });
         continue;
       }
-      // create_new: fall through and insert another row
     }
 
     const created = input.recipesRepo.create(draftToRecipeCreateInput(draft));

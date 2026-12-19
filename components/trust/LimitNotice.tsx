@@ -14,17 +14,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 type Props = {
   usage: FreeTierUsage;
   entitlement?: Entitlement;
-  /** Extra plain-language unlock/price line when monetization UI is shown. */
   unlockCopy?: string | null;
-  /** @deprecated Prefer unlockCopy */
   trialCopy?: string | null;
   testID?: string;
 };
 
-/**
- * Transparent free-tier notice — place before limited actions (Add / import).
- * Never mount this as a blocking overlay inside cook mode.
- */
 export function LimitNotice({
   usage,
   entitlement = 'free',

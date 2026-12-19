@@ -1,13 +1,8 @@
-/**
- * P2-W7 browser extension ↔ Whisk message protocol.
- * Validate at the boundary — never trust extension / page script payloads.
- */
 
 export const EXTENSION_CAPTURE_MESSAGE_TYPE = 'whisk.extension.capture' as const;
 export const EXTENSION_MESSAGE_VERSION = 1 as const;
 export const BROWSER_EXTENSION_ADAPTER_ID = 'browser_extension' as const;
 
-/** Soft caps — reject bulk / DoS-style dumps before they hit preview UI. */
 export const EXTENSION_CAPTURE_LIMITS = {
   maxTitleLength: 500,
   maxStringFieldLength: 8_000,

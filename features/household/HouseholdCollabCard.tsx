@@ -12,10 +12,6 @@ type Props = {
   testID?: string;
 };
 
-/**
- * Lightweight invite / join surface for P2-W3.
- * Grocery realtime applies in the Shop path; this card owns membership UX only.
- */
 export function HouseholdCollabCard({ testID = 'household-collab' }: Props) {
   const identity = useAuthSessionStore((s) => s.identity);
   const mode = useAuthSessionStore((s) => s.mode);

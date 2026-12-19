@@ -3,7 +3,6 @@ import BetterSqlite3 from 'better-sqlite3';
 import type { DbClient, SqlValue } from '@/data/client';
 import { migrate } from '@/data/database';
 
-/** Node/Jest SQLite client that runs the same schema SQL as the app. */
 export function createTestDbClient(): DbClient {
   const sqlite = new BetterSqlite3(':memory:');
   sqlite.pragma('foreign_keys = ON');

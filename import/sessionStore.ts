@@ -19,10 +19,6 @@ type ImportSessionState = {
   clear: () => void;
 };
 
-/**
- * Ephemeral import UI session (Zustand).
- * SQLite remains source of truth — drafts here are never celebrated as saved.
- */
 export const useImportSessionStore = create<ImportSessionState>((set, get) => ({
   phase: 'idle',
   draft: null,
@@ -61,6 +57,5 @@ export const useImportSessionStore = create<ImportSessionState>((set, get) => ({
       draft: null,
       error: null,
       savedRecipeId: null,
-      // Keep savedDraftIds across clears in-session to block duplicate commits.
     }),
 }));

@@ -14,10 +14,6 @@ export type AcceptExtensionCaptureResult =
   | { ok: true; draft: ImportDraft; message: ExtensionCaptureMessage }
   | { ok: false; error: ExtensionValidationError };
 
-/**
- * Map a validated extension capture into an editable ImportDraft.
- * Does not write SQLite — preview + explicit commit remain required.
- */
 export function extensionCaptureToImportDraft(message: ExtensionCaptureMessage): ImportDraft {
   const { payload } = message;
   const now = new Date().toISOString();
@@ -74,7 +70,6 @@ export function extensionCaptureToImportDraft(message: ExtensionCaptureMessage):
   };
 }
 
-/** Validate raw message and produce an ImportDraft (still preview-only). */
 export function acceptExtensionCapture(raw: unknown): AcceptExtensionCaptureResult {
   const validated = validateExtensionMessage(raw);
   if (!validated.ok) {
@@ -91,15 +86,10 @@ export type ApplyExtensionCaptureResult =
   | { ok: true; draft: ImportDraft }
   | { ok: false; error: ExtensionValidationError };
 
-/**
- * Load a trusted-after-validation capture into the import preview session.
- * Web/desktop remains a relay — see WEB_DESKTOP_SOT_POLICY (no direct mobile SQLite write).
- */
 export function applyExtensionCaptureToPreview(
   raw: unknown,
   store: typeof useImportSessionStore = useImportSessionStore,
 ): ApplyExtensionCaptureResult {
-  // SOT guard: this path only touches ephemeral import session state.
   if (WEB_DESKTOP_SOT_POLICY.mayWriteMobileSqliteDirectly) {
     return {
       ok: false,

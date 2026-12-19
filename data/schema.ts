@@ -1,13 +1,7 @@
-/** Schema version and migration SQL for Whisk local SQLite. */
 
 export const DATABASE_NAME = 'whisk.db';
-/** Phase 2 data extensions (households, pantry, templates, leftovers, compat). */
 export const SCHEMA_VERSION = 2;
 
-/**
- * Initial schema (v1). Soft-delete via deleted_at; drafts via recipes.status.
- * Indexes support list screens without N+1 ingredient/tag lookups.
- */
 export const MIGRATION_V1 = `
 PRAGMA foreign_keys = ON;
 PRAGMA journal_mode = WAL;
@@ -152,10 +146,6 @@ CREATE INDEX IF NOT EXISTS idx_grocery_items_list
   WHERE deleted_at IS NULL;
 `;
 
-/**
- * Phase 2 schema (v2). Idempotent CREATE IF NOT EXISTS + tenant columns on
- * existing domain tables. Applied after v1 for empty DBs and MVP upgrades.
- */
 export const MIGRATION_V2 = `
 PRAGMA foreign_keys = ON;
 
@@ -312,7 +302,6 @@ CREATE INDEX IF NOT EXISTS idx_compat_export_packs_created
   ON compat_export_packs(created_at DESC);
 `;
 
-/** Columns added to MVP tables for tenant/sync readiness (applied in migrate). */
 export const MIGRATION_V2_TENANT_COLUMNS: {
   table: string;
   column: string;

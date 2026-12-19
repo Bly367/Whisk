@@ -4,7 +4,6 @@ export type ScheduleLeftoversInput = {
   sourceMealPlanEntryId: string;
   targetPlanDate: string;
   targetSlot: MealSlot;
-  /** Defaults to the source entry's meal plan. */
   targetMealPlanId?: string;
   label?: string | null;
   servingsRemaining?: number | null;
@@ -23,12 +22,10 @@ export type WeekDateOption = {
   shortLabel: string;
 };
 
-/** True when target calendar day is strictly after the source meal day. */
 export function isLaterPlanDate(sourcePlanDate: string, targetPlanDate: string): boolean {
   return targetPlanDate > sourcePlanDate;
 }
 
-/** Week-day chips that are strictly after the source meal (never earlier weekdays). */
 export function filterLaterWeekDates<T extends WeekDateOption>(
   sourcePlanDate: string,
   weekDates: T[],
@@ -36,11 +33,6 @@ export function filterLaterWeekDates<T extends WeekDateOption>(
   return weekDates.filter((day) => isLaterPlanDate(sourcePlanDate, day.date));
 }
 
-/**
- * Default leftovers day: next calendar day if it is in the week view, else the
- * earliest later in-week day. Returns null when the source is the last day of
- * the week — never falls back to an earlier weekday (e.g. Monday).
- */
 export function defaultLaterTargetDate(
   sourcePlanDate: string,
   weekDates: WeekDateOption[],
@@ -67,10 +59,6 @@ function findEntryAcrossPlans(
   return null;
 }
 
-/**
- * Place leftovers into a later plan slot (target date must be after source date).
- * Reuses the source recipe id — never deletes or mutates the source recipe/entry.
- */
 export function scheduleLeftovers(
   repos: Pick<Repositories, 'mealPlans' | 'leftovers' | 'recipes'>,
   input: ScheduleLeftoversInput,
@@ -136,10 +124,6 @@ export function scheduleLeftovers(
   };
 }
 
-/**
- * Undo leftovers scheduling: remove the target plan entry and soft-delete the link.
- * Source recipe and source plan entry are left untouched.
- */
 export function undoScheduleLeftovers(
   repos: Pick<Repositories, 'mealPlans' | 'leftovers'>,
   result: Pick<ScheduleLeftoversResult, 'link' | 'targetEntry'>,

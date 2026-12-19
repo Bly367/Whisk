@@ -1,13 +1,9 @@
-/**
- * P2-W8 — hands-free cook step navigation (pure boundaries + Reduce Motion feedback).
- */
 
 export type CookNavAction = 'next' | 'back';
 
 export type CookNavResult = {
   stepIndex: number;
   didChange: boolean;
-  /** True when the action could not move (first/last step). */
   atBoundary: boolean;
 };
 
@@ -42,9 +38,7 @@ export function navigateCookStep(input: {
 }
 
 export type HandsFreeNavFeedback = {
-  /** Live-region / accessibility announcement for the new step. */
   announce: boolean;
-  /** Visual transition (skipped when Reduce Motion is on). */
   animateTransition: boolean;
 };
 

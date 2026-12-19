@@ -65,10 +65,6 @@ export type GroceryRealtimeTransport = {
   publish(event: GroceryRealtimeEvent, tokens: AuthTokens): Promise<void>;
 };
 
-/**
- * In-memory pub/sub for tests and local multi-client simulation.
- * Production replaces this behind the same transport contract.
- */
 export function createInMemoryGroceryRealtimeTransport(): GroceryRealtimeTransport & {
   listenerCount(householdId: string): number;
 } {
@@ -112,7 +108,6 @@ type HubDeps = {
   transport: GroceryRealtimeTransport;
   collaboration: HouseholdCollaboration;
   grocery: GroceryRepository;
-  /** Map remote list id → local list id when devices use different local ids. */
   resolveLocalListId?: (remoteListId: string, householdId: string) => string | null;
 };
 
@@ -287,7 +282,6 @@ export function createGroceryRealtimeHub(deps: HubDeps) {
         return { applied: true };
       }
 
-      // item_upsert
       const existing = deps.grocery.getItemById(event.item.id);
       if (existing && existing.listId !== listId) {
         const otherList = deps.grocery.getById(existing.listId);
@@ -342,7 +336,6 @@ export function createGroceryRealtimeHub(deps: HubDeps) {
 
 export type GroceryRealtimeHub = ReturnType<typeof createGroceryRealtimeHub>;
 
-/** @internal exhaustiveness helper for callers */
 export function assertNeverHouseholdAuthz(error: unknown): asserts error is HouseholdAuthzError {
   if (!(error instanceof HouseholdAuthzError)) {
     throw error;

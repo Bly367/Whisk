@@ -41,7 +41,6 @@ function isGrounded(name: string, source: string): boolean {
   return hits.length === tokens.length || (sourceTokens.has(tokens[tokens.length - 1]) && hits.length >= Math.ceil(tokens.length / 2));
 }
 
-/** Keep model output tied to words present in the source supplied by the user. */
 export function groundParsedRecipe(recipe: ParsedRecipe, sourceText: string): ParsedRecipe | null {
   const source = normalizeForGrounding(sourceText);
   const ingredients = recipe.ingredients
