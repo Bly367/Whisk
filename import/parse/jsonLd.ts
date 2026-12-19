@@ -112,10 +112,6 @@ export type ExtractedRecipe = {
   sourceEvidence: string;
 };
 
-/**
- * Parse schema.org Recipe JSON-LD from HTML.
- * Returns null when no recipe node exists — callers must not invent one.
- */
 export function extractRecipeJsonLd(html: string, _sourceUrl: string): ExtractedRecipe | null {
   const scripts = [
     ...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi),
@@ -182,7 +178,6 @@ export function extractRecipeJsonLd(html: string, _sourceUrl: string): Extracted
         sourceEvidence: script[1].trim().slice(0, 4000),
       };
     } catch {
-      // Malformed JSON-LD — try the next block.
     }
   }
 

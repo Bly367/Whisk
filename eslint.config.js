@@ -2,11 +2,6 @@ const { defineConfig, globalIgnores } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const eslintConfigPrettier = require('eslint-config-prettier');
 
-/**
- * Expo SDK 53+ flat config (ESLint 9 + eslint-config-expo/flat).
- * Requires: eslint ^9, eslint-config-expo (match Expo SDK, e.g. ~57),
- * eslint-config-prettier ^10.
- */
 module.exports = defineConfig([
   globalIgnores([
     'dist/*',
@@ -36,10 +31,14 @@ module.exports = defineConfig([
     },
   },
   {
-    // Feature hydrate/load-from-SQLite patterns legitimately set state in effects.
-    // Keep as follow-up to migrate toward derived state / external stores.
     rules: {
       'react-hooks/set-state-in-effect': 'off',
+    },
+  },
+  {
+    files: ['data/database.ts', 'import/adapters/ocrAdapter.ts'],
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
     },
   },
 ]);

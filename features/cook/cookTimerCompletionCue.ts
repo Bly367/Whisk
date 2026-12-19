@@ -1,7 +1,3 @@
-/**
- * P2-W8 — side-effect ports for timer completion (audible + optional haptic).
- * Pure decision logic lives in cookTimers (`shouldSignalAudio`); this module fires cues.
- */
 import { Vibration } from 'react-native';
 
 export type CookTimerCompletionCuePorts = {
@@ -9,10 +5,6 @@ export type CookTimerCompletionCuePorts = {
   playHaptic?: () => void | Promise<void>;
 };
 
-/**
- * Plays completion feedback once per batch of newly completed timer ids.
- * Callers must pass only rising-edge ids (see collectTimersNeedingAudibleCue).
- */
 export async function fireCookTimerCompletionCues(
   newlyCompletedIds: readonly string[],
   ports: CookTimerCompletionCuePorts,
@@ -32,10 +24,8 @@ type AudioPlayer = {
 
 let audioPlayer: AudioPlayer | null = null;
 
-/** Default audible: short bundled ding via expo-audio (fails soft on unsupported platforms). */
 export async function playDefaultCookTimerAudible(): Promise<void> {
   try {
-    // Lazy import keeps Jest unit tests free of native audio module.
     const { setAudioModeAsync, createAudioPlayer } = await import('expo-audio');
     await setAudioModeAsync({
       playsInSilentMode: true,
@@ -55,16 +45,13 @@ export async function playDefaultCookTimerAudible(): Promise<void> {
     player.play();
     audioPlayer = player;
   } catch {
-    // Web / test / missing native module: visual + live region still apply.
   }
 }
 
-/** Default haptic: short vibration pattern (no-op where Vibration is unavailable). */
 export function playDefaultCookTimerHaptic(): void {
   try {
     Vibration.vibrate([0, 220, 100, 220]);
   } catch {
-    // Ignore unsupported environments.
   }
 }
 
@@ -75,7 +62,6 @@ export function createDefaultCookTimerCompletionCuePorts(): CookTimerCompletionC
   };
 }
 
-/** Test helper — drop cached sound between suites. */
 export function resetCookTimerCompletionSoundForTests(): void {
   const previous = audioPlayer;
   audioPlayer = null;
@@ -83,7 +69,6 @@ export function resetCookTimerCompletionSoundForTests(): void {
     try {
       previous.release();
     } catch {
-      // Ignore release errors in test cleanup
     }
   }
 }

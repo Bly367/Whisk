@@ -2,10 +2,6 @@ import type { GroceryItem, GroceryListWithItems, Repositories } from '@/data';
 import { reportLocalPersistFailure, reportLocalPersistSuccess } from '@/data';
 import { splitMergedDraft } from '@/features/shop/merge';
 
-/**
- * Unmerge a carefully merged item back into its source lines.
- * Soft-deletes the merged row and inserts originals via grocery repo.
- */
 export function unmergeGroceryItem(
   grocery: Repositories['grocery'],
   list: GroceryListWithItems,

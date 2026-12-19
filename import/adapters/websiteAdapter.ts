@@ -25,10 +25,6 @@ async function fetchHtml(url: string): Promise<string> {
   return response.text;
 }
 
-/**
- * Website importer: fetch HTML and extract schema.org Recipe JSON-LD.
- * Social hosts are rejected here; share auto-import (import/autoImport.ts) owns them.
- */
 export function createWebsiteAdapter(
   fetchHtmlImpl: (url: string) => Promise<string> = fetchHtml,
 ): ImportAdapter {

@@ -36,7 +36,6 @@ export type ParseRecipeBudget = { remaining: number; deadline?: number };
 export const FOUNDATION_TIMEOUT_MS = 12_000;
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T | null> {
-  // The native Foundation request cannot be cancelled; this only stops waiting for it.
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([promise, new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); })]);
@@ -89,7 +88,6 @@ function withSocialHeuristicMetadata(
 function preferScoredDraft(primary: ImportDraft | null, secondary: ImportDraft | null, preferQuantified = false): ImportDraft | null {
   if (!primary) return secondary;
   if (!secondary) return primary;
-  // Social captions are only saved with quantified ingredients, so a richer names-only LLM draft must not win.
   if (preferQuantified) {
     const primaryQuantified = quantifiedCount(primary);
     const secondaryQuantified = quantifiedCount(secondary);
@@ -136,7 +134,6 @@ export async function parseRecipeText(
   const socialCleaned = options.heuristicKind === 'social' ? cleanSocialCaption(text, options.sourceName ?? 'shared post') : undefined;
   if (budget && budget.deadline !== undefined && (budget.remaining <= 0 || Date.now() >= budget.deadline))
     return toDraft(heuristicRecipe(text, options, socialCleaned), text, options);
-  // This is shared per auto-import: at most two LLM parser attempts and ~30s added latency.
   if (budget) { budget.remaining -= 1; budget.deadline ??= Date.now() + 30_000; }
   const remainingMs = budget?.deadline ? Math.max(0, budget.deadline - Date.now()) : Infinity;
   const preferQuantified =
@@ -156,10 +153,10 @@ export async function parseRecipeText(
       if (picked) return picked;
       if (grounded) fallbackSteps = grounded;
     }
-  } catch { /* fall through to the next parser */ }
+  } catch { }
 
   let apiKey: string | null = null;
-  try { apiKey = await (options.readApiKey ?? readOpenAIKey)(); } catch { /* heuristic remains available */ }
+  try { apiKey = await (options.readApiKey ?? readOpenAIKey)(); } catch { }
   if (apiKey) {
     const openAI = options.openAI ?? parseRecipeWithOpenAI;
     try {
@@ -173,7 +170,7 @@ export async function parseRecipeText(
         if (picked) return picked;
         if (grounded) fallbackSteps = grounded;
       }
-    } catch { /* heuristic remains available */ }
+    } catch { }
   }
 
   const draft = buildHeuristicDraft();

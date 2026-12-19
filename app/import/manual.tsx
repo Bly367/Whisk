@@ -11,10 +11,6 @@ import { radius, spacing } from '@/constants/tokens';
 import { parseIngredientLine, useImportSessionStore, type ImportDraft } from '@/import';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/**
- * Manual create fallback — builds a draft and routes through preview before save.
- * Full library CRUD remains W3; this path only prevents dead-end import failures.
- */
 export default function ImportManualScreen() {
   const { colors } = useTheme();
   const setPreview = useImportSessionStore((s) => s.setPreview);

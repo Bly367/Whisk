@@ -22,7 +22,6 @@ export function createTagRepository(db: DbClient) {
       return row ? mapTag(row) : null;
     },
 
-    /** Find-or-create by case-insensitive name. */
     upsertByName(name: string): Tag {
       const trimmed = name.trim();
       if (!trimmed) {

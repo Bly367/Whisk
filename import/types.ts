@@ -1,7 +1,3 @@
-/**
- * Replaceable import adapter contracts (W4).
- * Feature UI depends on these types + the registry — not on a specific parser.
- */
 
 import type { CookStep, IngredientInput } from '@/data/contracts';
 
@@ -53,7 +49,6 @@ export type ImportAdapterError = {
   fallbacks: ImportFallbackAction[];
 };
 
-/** Editable preview payload — never written to SQLite until commit. */
 export type ImportDraft = {
   id: string;
   sourceKind: ImportSourceKind;
@@ -69,7 +64,6 @@ export type ImportDraft = {
   instructions: CookStep[];
   confidence: FieldConfidence;
   warnings: ImportWarning[];
-  /** Original snippet / HTML / caption for side-by-side comparison when available. */
   sourceEvidence: string | null;
   adapterId: string;
   createdAt: string;
@@ -79,7 +73,6 @@ export type ImportAdapterInput = {
   url?: string;
   text?: string;
   imageUri?: string;
-  /** Raw payload from the OS share sheet. */
   sharedContent?: string;
 };
 
@@ -95,10 +88,6 @@ export type ImportAdapterFailure = {
 
 export type ImportAdapterResult = ImportAdapterSuccess | ImportAdapterFailure;
 
-/**
- * Replaceable importer. Website, share-sheet, and OCR each implement this.
- * Social APIs change — keep paste / photo / manual fallbacks always available.
- */
 export interface ImportAdapter {
   readonly id: string;
   readonly kind: ImportSourceKind;

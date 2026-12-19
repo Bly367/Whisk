@@ -17,7 +17,6 @@ import { useShareIntentHandler } from '@/import/shareIntentHandler';
 import { ShareIntentProvider } from 'expo-share-intent';
 import { sweepShareCache } from '@/import/social/videoFromUrl';
 
-// Buffer polyfill for React Native (required by whisper.rn → safe-buffer)
 global.Buffer = Buffer;
 
 export { ErrorBoundary } from 'expo-router';
@@ -63,7 +62,6 @@ export default function RootLayout() {
 function RootNavigator() {
   const { scheme, colors } = useTheme();
 
-  // Handle incoming OS share intents
   useShareIntentHandler();
 
   const navTheme = {

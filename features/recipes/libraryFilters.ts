@@ -11,7 +11,6 @@ export type LibraryFilterState = {
   cookTime: CookTimeFilter;
   dateAdded: DateAddedFilter;
   sort: RecipeSort;
-  /** P2-W4: boost/filter recipes by pantry coverage (explicit copy in UI). */
   pantryMode: PantrySearchMode;
 };
 
@@ -65,10 +64,6 @@ function withinDateWindow(iso: string, filter: DateAddedFilter, now = new Date()
   return now.getTime() - created.getTime() <= ms;
 }
 
-/**
- * Apply client-side filters that complement `RecipeListQuery`
- * (collection membership, cook time, date added).
- */
 export function applyLibraryFilters(
   items: RecipeListItem[],
   filters: LibraryFilterState,

@@ -9,9 +9,6 @@ export type EmptyLibraryProps = {
   onAdd: () => void;
 };
 
-/**
- * Empty recipe library — chick guide + one primary CTA.
- */
 export function EmptyLibrary({ onAdd }: EmptyLibraryProps) {
   const { colors } = useTheme();
 

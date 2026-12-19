@@ -1,13 +1,8 @@
-/**
- * Yolk & Chick design tokens — single color source for Whisk UI chrome.
- * Prefer semantic theme colors in components; reach for brand tokens only when needed.
- */
 
 export const brand = {
   yolk: '#F7B928',
   yolkPressed: '#D89400',
   yolkSoft: '#FFF1C2',
-  /** Soft yolk wash for dark mode — keeps accent readable without glare. */
   yolkSoftDark: '#3A3010',
   yolkMuted: '#E5A820',
   chick: '#FFD968',
@@ -73,7 +68,6 @@ export const radius = {
   pill: 999,
 } as const;
 
-/** Platform minimums: 44 iOS / 48 Android — use the larger by default for shared chrome. */
 export const touchTarget = {
   min: 48,
   ios: 44,
@@ -81,45 +75,45 @@ export const touchTarget = {
 } as const;
 
 export const typography = {
-  display: { 
-    fontSize: 32, 
-    lineHeight: 38, 
+  display: {
+    fontSize: 32,
+    lineHeight: 38,
     fontWeight: '700' as const,
     fontFamily: 'Nunito_700Bold',
   },
-  title1: { 
-    fontSize: 28, 
-    lineHeight: 34, 
+  title1: {
+    fontSize: 28,
+    lineHeight: 34,
     fontWeight: '700' as const,
     fontFamily: 'Nunito_700Bold',
   },
-  title2: { 
-    fontSize: 22, 
-    lineHeight: 28, 
+  title2: {
+    fontSize: 22,
+    lineHeight: 28,
     fontWeight: '600' as const,
     fontFamily: 'Nunito_600SemiBold',
   },
-  headline: { 
-    fontSize: 17, 
-    lineHeight: 22, 
+  headline: {
+    fontSize: 17,
+    lineHeight: 22,
     fontWeight: '600' as const,
     fontFamily: 'Nunito_600SemiBold',
   },
-  body: { 
-    fontSize: 16, 
-    lineHeight: 24, 
+  body: {
+    fontSize: 16,
+    lineHeight: 24,
     fontWeight: '400' as const,
     fontFamily: 'Nunito_400Regular',
   },
-  callout: { 
-    fontSize: 15, 
-    lineHeight: 20, 
+  callout: {
+    fontSize: 15,
+    lineHeight: 20,
     fontWeight: '400' as const,
     fontFamily: 'Nunito_400Regular',
   },
-  caption: { 
-    fontSize: 13, 
-    lineHeight: 18, 
+  caption: {
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: '400' as const,
     fontFamily: 'Nunito_400Regular',
   },

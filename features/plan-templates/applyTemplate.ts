@@ -20,7 +20,6 @@ export type TemplateApplyPreview = {
   templateName: string;
   targetWeekStart: string;
   entries: TemplateApplyPreviewEntry[];
-  /** Existing plan entries that share a day+slot with a previewed template entry. */
   conflictCount: number;
 };
 
@@ -78,10 +77,6 @@ function existingEntriesForWeek(
   return repos.mealPlans.getById(match.id)?.entries ?? [];
 }
 
-/**
- * Build an apply preview for a target week without writing plan entries.
- * Does not create a meal plan row — conflict detection uses an existing week only.
- */
 export function previewApplyTemplate(
   repos: Pick<Repositories, 'templates' | 'mealPlans'>,
   input: { templateId: string; targetWeekStart: string },
@@ -98,10 +93,6 @@ export function previewApplyTemplate(
   };
 }
 
-/**
- * Apply a template onto a target week (merge — existing entries are kept).
- * Returns created entry ids for undo.
- */
 export function applyTemplateToWeek(
   repos: Pick<Repositories, 'templates' | 'mealPlans'>,
   input: { templateId: string; targetWeekStart: string },
@@ -135,9 +126,6 @@ export function applyTemplateToWeek(
   };
 }
 
-/**
- * Undo a prior apply by removing only the entries that apply created.
- */
 export function undoApplyTemplate(
   repos: Pick<Repositories, 'mealPlans'>,
   applied: Pick<TemplateApplyResult, 'createdEntryIds'>,

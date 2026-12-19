@@ -1,7 +1,3 @@
-/**
- * Thin SQL executor interface so repositories stay testable
- * (expo-sqlite in app, better-sqlite3 in Jest).
- */
 
 export type SqlValue = string | number | null | Uint8Array;
 

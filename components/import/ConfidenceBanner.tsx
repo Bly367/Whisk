@@ -15,9 +15,6 @@ function isLow(level: ConfidenceLevel | undefined): boolean {
   return level === 'low' || level === 'unknown' || level === 'medium';
 }
 
-/**
- * Warning treatment for uncertain import fields (color + plain copy — not color alone).
- */
 export function ConfidenceBanner({ level, message, testID }: ConfidenceBannerProps) {
   const { colors } = useTheme();
   if (!level || level === 'high') return null;

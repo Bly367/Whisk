@@ -1,8 +1,3 @@
-/**
- * Local-first persistence / sync-status contracts.
- * Feature and data layers should keep domain writes honest: celebrate only after
- * SQLite (via repositories) succeeds; Zustand must not fake persistence.
- */
 
 export type SyncStatus = 'saved_locally' | 'syncing' | 'synced' | 'needs_attention';
 
@@ -12,15 +7,10 @@ export type LocalWriteResult = {
 
 export type SyncAttempt = 'idle' | 'in_progress' | 'success' | 'failure';
 
-/** Status immediately after a repository write attempt. */
 export function statusAfterLocalWrite(result: LocalWriteResult): SyncStatus {
   return result.persisted ? 'saved_locally' : 'needs_attention';
 }
 
-/**
- * Never celebrate success before local persistence succeeds.
- * Sync completion is optional and must not override a failed local write.
- */
 export function mayCelebrateSuccess(args: {
   localPersisted: boolean;
   syncComplete?: boolean;
@@ -31,7 +21,6 @@ export function mayCelebrateSuccess(args: {
   return true;
 }
 
-/** Derive banner status from local write + optional background sync. */
 export function resolveSyncStatus(args: {
   localPersisted: boolean;
   sync: SyncAttempt;
@@ -55,10 +44,6 @@ export function resolveSyncStatus(args: {
   }
 }
 
-/**
- * Domain writes must go through repositories → SQLite.
- * Rejects UI/session stores as a write path for recipes/plans/lists.
- */
 export function assertDomainWritePath(path: 'repository' | 'zustand' | 'ad_hoc_sqlite'): void {
   if (path !== 'repository') {
     throw new Error(`Invalid domain write path "${path}". Use typed repositories → SQLite only.`);

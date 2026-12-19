@@ -2,7 +2,6 @@ import * as SecureStore from 'expo-secure-store';
 
 import type { AuthTokens, SecureTokenStorage } from '@/data/sync/contracts';
 
-/** Key used only with expo-secure-store — never write this to AsyncStorage. */
 export const SECURE_TOKEN_STORAGE_KEY = 'whisk.auth.tokens.v1';
 
 function parseTokens(raw: string | null): AuthTokens | null {
@@ -30,10 +29,6 @@ function parseTokens(raw: string | null): AuthTokens | null {
   }
 }
 
-/**
- * Hardware-backed / OS secure storage for auth tokens (SECURITY.md).
- * Guest entitlement flags stay in AsyncStorage via trust/sessionStore.
- */
 export function createSecureTokenStorage(
   options: { key?: string } = {},
 ): SecureTokenStorage {
@@ -52,7 +47,6 @@ export function createSecureTokenStorage(
   };
 }
 
-/** In-memory secure storage for Jest — mirrors the SecureTokenStorage contract. */
 export function createMemorySecureTokenStorage(): SecureTokenStorage {
   let held: AuthTokens | null = null;
   return {

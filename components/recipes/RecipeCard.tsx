@@ -10,7 +10,6 @@ import { useTheme } from '@/theme/ThemeProvider';
 export type RecipeCardProps = {
   recipe: RecipeListItem;
   searchQuery?: string;
-  /** Explicit pantry coverage copy when pantry search mode is active. */
   pantryLabel?: string | null;
   onPress: () => void;
 };

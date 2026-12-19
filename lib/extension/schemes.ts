@@ -1,8 +1,3 @@
-/**
- * URL scheme allowlist for extension capture (SECURITY.md §5).
- * https: for public recipe pages; whisk: for documented app deep links.
- * Reject file:, javascript:, data:, and cleartext http:.
- */
 
 const ALLOWED_SCHEMES = new Set(['https:', 'whisk:']);
 
@@ -13,10 +8,6 @@ export function isAllowedCaptureScheme(scheme: string): boolean {
   return ALLOWED_SCHEMES.has(normalized);
 }
 
-/**
- * Normalize and assert a capture source URL, or null when absent.
- * Throws when the scheme is not allowlisted.
- */
 export function assertAllowedCaptureSourceUrl(input: string | null | undefined): string | null {
   if (input == null) return null;
   const trimmed = String(input).trim();

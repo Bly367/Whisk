@@ -14,7 +14,6 @@ export class ImportCommitError extends Error {
   }
 }
 
-/** Map a reviewed draft to the W2 create contract. */
 export function toRecipeCreateInput(draft: ImportDraft): RecipeCreateInput {
   return {
     title: draft.title.trim(),
@@ -43,11 +42,6 @@ export function toRecipeCreateInput(draft: ImportDraft): RecipeCreateInput {
   };
 }
 
-/**
- * Trust gate: refuse blank or content-empty saves.
- * Manual callers must show preview and get explicit confirmation before invoking;
- * share auto-import uses the separate content-confidence gate below.
- */
 export function assertDraftReadyToSave(draft: ImportDraft): RecipeCreateInput {
   const input = toRecipeCreateInput(draft);
   if (!input.title.trim()) {
@@ -65,15 +59,10 @@ export function assertDraftReadyToSave(draft: ImportDraft): RecipeCreateInput {
 }
 
 export type CommitImportOptions = {
-  /** Prevent double-save of the same preview session. */
   alreadySavedDraftIds?: Set<string>;
   create?: (input: RecipeCreateInput) => RecipeWithIngredients;
 };
 
-/**
- * Persist a reviewed manual draft after confirmation.
- * Uses `RecipeCreateInput` → `recipes.create` from `@/data`.
- */
 export function commitImportDraft(
   draft: ImportDraft,
   options: CommitImportOptions = {},
@@ -101,7 +90,6 @@ export function commitImportDraft(
   }
 }
 
-/** Auto-save gate for share imports; manual imports still use the reviewed gate above. */
 export function commitAutoImportDraft(
   draft: ImportDraft,
   options: CommitImportOptions & { allowIngredientsOnly?: boolean } = {},

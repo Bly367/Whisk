@@ -1,9 +1,3 @@
-/**
- * Whisk compatibility I/O (P2-W6) — Paprika + common JSON/Markdown packs.
- *
- * @example
- * import { previewCompatImport, commitCompatImport, buildCompatExportPack } from '@/import/compat'
- */
 
 export type * from '@/import/compat/types';
 

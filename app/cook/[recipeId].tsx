@@ -21,10 +21,6 @@ import { motionDuration, useReduceMotion } from '@/hooks/useReduceMotion';
 import { ensureMinTouchTarget, hitSlop } from '@/theme/a11y';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/**
- * Cook mode — step focus, large Back/Next (hands-free targets), multi-timers,
- * keep-awake, persisted progress. No upgrade / paywall / chick chrome here.
- */
 export default function CookModeScreen() {
   const { recipeId } = useLocalSearchParams<{ recipeId: string }>();
   const { colors } = useTheme();

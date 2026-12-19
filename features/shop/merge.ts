@@ -1,9 +1,5 @@
 import { formatQuantityForUnit, parseQuantity } from '@/features/recipes/scale';
 
-/**
- * Careful grocery merge/dedupe with recoverable provenance for unmerge.
- */
-
 export type GrocerySourceLine = {
   name: string;
   quantity: string | null;
@@ -20,7 +16,6 @@ export type MergedGroceryDraft = {
   aisle: string | null;
   recipeId: string | null;
   recipeTitle: string | null;
-  /** Base key; may embed encoded sources when merged from multiple lines. */
   mergeKey: string;
   sources: GrocerySourceLine[];
   wasMerged: boolean;
@@ -111,10 +106,6 @@ function provenanceTitle(sources: GrocerySourceLine[]): string | null {
   return titles.join(' · ');
 }
 
-/**
- * Merge compatible lines (same normalized name + unit). Blank quantities merge with numeric
- * quantities without erasing the amount; written non-numeric quantities remain separate.
- */
 export function mergeGroceryLines(lines: GrocerySourceLine[]): MergedGroceryDraft[] {
   const buckets = new Map<string, GrocerySourceLine[]>();
 
@@ -183,7 +174,6 @@ export function mergeGroceryLines(lines: GrocerySourceLine[]): MergedGroceryDraf
   return drafts;
 }
 
-/** Expand a stored merged item back into source drafts for unmerge UI. */
 export function splitMergedDraft(params: {
   name: string;
   quantity: string | null;

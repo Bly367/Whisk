@@ -1,6 +1,3 @@
-/**
- * Ensures a sample recipe exists so cook mode can be exercised before W3 library UI lands.
- */
 import type { Repositories } from '@/data/repositories';
 import type { OfflineReader } from '@/data/offline';
 import { createId } from '@/data/util';

@@ -3,18 +3,13 @@ import type { ImportAdapter, ImportAdapterInput, ImportAdapterResult } from '@/i
 
 export const OCR_ADAPTER_ID = 'ocr-photo';
 
-/**
- * Lazy-load the native OCR module to prevent Expo Go crashes.
- * Returns null if the module is unavailable (e.g., in Expo Go without a dev client rebuild).
- */
 async function loadOcrModule(): Promise<{
   recognizeText: (uri: string) => Promise<{ text: string }>;
   isSupported: () => boolean;
 } | null> {
   try {
-    // In test environment, use synchronous require to work with Jest mocks
     if (process.env.NODE_ENV === 'test' || process.env.JEST_WORKER_ID !== undefined) {
-       
+
       const ExpoMlkitOcr = require('expo-mlkit-ocr');
       if (
         !ExpoMlkitOcr ||
@@ -26,8 +21,7 @@ async function loadOcrModule(): Promise<{
       return ExpoMlkitOcr;
     }
 
-    // Dynamic import prevents top-level static import that crashes Expo Go
-     
+
     const ExpoMlkitOcr = await import('expo-mlkit-ocr');
     if (
       !ExpoMlkitOcr ||
@@ -38,16 +32,10 @@ async function loadOcrModule(): Promise<{
     }
     return ExpoMlkitOcr;
   } catch {
-    // Module not available (Expo Go or missing native rebuild)
     return null;
   }
 }
 
-/**
- * OCR / photo import with lazy-loaded native module.
- * Gracefully handles missing native modules (Expo Go) with clear error messages.
- * Never invents recipe fields from an image URI alone.
- */
 export const ocrAdapter: ImportAdapter = {
   id: OCR_ADAPTER_ID,
   kind: 'ocr',
@@ -69,11 +57,9 @@ export const ocrAdapter: ImportAdapter = {
       };
     }
 
-    // Attempt to load the native OCR module
     const ocrModule = await loadOcrModule();
 
     if (!ocrModule) {
-      // Native module unavailable (Expo Go or missing dev client rebuild)
       return {
         ok: false,
         error: {

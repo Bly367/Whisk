@@ -9,7 +9,6 @@ export type PantrySearchMode = 'off' | 'boost' | 'filter';
 
 export type PantryAwareRecipe = RecipeListItem & {
   pantryCoverage: PantryCoverage;
-  /** Clear, non-silent explanation when pantry mode is active and pantry has items. */
   pantryLabel: string | null;
 };
 
@@ -30,10 +29,6 @@ function activePantryNames(sources: PantryNameSource[]): string[] {
   return names;
 }
 
-/**
- * Banner / helper copy for the active pantry search mode.
- * Returns null when mode is off (no silent ranking).
- */
 export function describePantrySearchMode(
   mode: PantrySearchMode,
   pantryItemCount: number,
@@ -53,10 +48,6 @@ export function describePantrySearchMode(
   return 'Only showing recipes that use items in your pantry.';
 }
 
-/**
- * Apply pantry boost (reorder) or filter on a recipe list.
- * Always attaches explicit coverage labels when mode ≠ off and pantry is non-empty.
- */
 export function applyPantryAwareSearch(
   recipes: RecipeListItem[],
   pantrySources: PantryNameSource[],
@@ -82,7 +73,6 @@ export function applyPantryAwareSearch(
   }
 
   if (pantryNames.length === 0) {
-    // Empty pantry: do not silently pretend coverage exists.
     return mode === 'filter' ? [] : annotated;
   }
 
@@ -92,7 +82,6 @@ export function applyPantryAwareSearch(
       .sort(compareByCoverage);
   }
 
-  // boost
   return [...annotated].sort(compareByCoverage);
 }
 

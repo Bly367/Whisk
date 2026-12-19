@@ -46,9 +46,6 @@ function ingredientToSource(
   };
 }
 
-/**
- * Collect plan ingredients and build a merge preview (does not write SQLite).
- */
 export function buildGroceryPreviewFromPlan(
   repos: Pick<Repositories, 'recipes' | 'mealPlans'>,
   options?: { weekStart?: string; now?: Date },
@@ -95,9 +92,6 @@ export function buildGroceryPreviewFromPlan(
   };
 }
 
-/**
- * Persist preview as a grocery list via `@/data` grocery repository.
- */
 export function commitGroceryPreview(
   grocery: Repositories['grocery'],
   preview: GroceryGeneratePreview,

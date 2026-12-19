@@ -29,7 +29,6 @@ function hydrate(db: DbClient, household: Household): HouseholdWithMembers {
 export function createHouseholdRepository(db: DbClient) {
   return {
     create(input: {
-      /** Optional stable id for sync mirrors / tests. */
       id?: string;
       name: string;
       ownerUserId?: string | null;
@@ -73,10 +72,6 @@ export function createHouseholdRepository(db: DbClient) {
       return row ? hydrate(db, mapHousehold(row)) : null;
     },
 
-    /**
-     * Lookup by normalized invite code (case-insensitive). Returns null when
-     * unknown — callers must not probe other household rows on failure.
-     */
     findByInviteCode(inviteCode: string): HouseholdWithMembers | null {
       const normalized = inviteCode.trim().toUpperCase();
       if (!normalized) {

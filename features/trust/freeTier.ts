@@ -1,27 +1,15 @@
 import { startOfWeekMonday } from '@/lib/dates';
 
-/**
- * Free-tier limits and plain-language monetization copy (W7).
- * Limits are shown before limited actions — never mid-cook or mid-import.
- *
- * Unlock is a one-time purchase (not a subscription). Influencer discount codes
- * and admin unlock codes live in `influencerCodes.ts`.
- */
-
 export const FREE_TIER = {
-  /** Weekly website/social/OCR imports on the free plan. */
   importsPerWeek: 5,
-  /** Manual create is never limited. */
   unlimitedManualCreate: true,
 } as const;
 
-/** One-time unlock pricing (default and discounted via influencer codes). */
 export const PAYMENT = {
   oneTimePriceCents: 699,
   oneTimePriceLabel: '$6.99',
   discountedPriceCents: 499,
   discountedPriceLabel: '$4.99',
-  /** Where users manage purchase / restore later when billing is wired. */
   managePathLabel: 'Manage unlock in Account → Unlock',
 } as const;
 
@@ -38,7 +26,6 @@ export type UnlockPricing = {
 export type FreeTierUsage = {
   importsUsedThisWeek: number;
   weekStartIso: string;
-  /** Simulated downgrade / limit-hit; saved recipes stay usable. */
   isDowngraded: boolean;
 };
 
@@ -66,7 +53,6 @@ export function hasUnlimitedAccess(entitlement: Entitlement): boolean {
   return entitlement === 'unlocked' || entitlement === 'admin';
 }
 
-/** Start of the current local week (Monday) as YYYY-MM-DD. */
 export function currentWeekStartIso(now = new Date()): string {
   return startOfWeekMonday(now);
 }
@@ -95,7 +81,6 @@ export function describeImportLimit(
   return `Free plan: ${remaining} of ${FREE_TIER.importsPerWeek} imports left this week. Limits are shown before you start — never while you cook.`;
 }
 
-/** Plain-language one-time unlock offer (optionally after an influencer discount code). */
 export function describeUnlockOffer(pricing: UnlockPricing = defaultUnlockPricing()): string {
   if (pricing.isDiscounted && pricing.influencerCode) {
     return `One-time unlock for ${pricing.priceLabel} (influencer code ${pricing.influencerCode}; usually ${PAYMENT.oneTimePriceLabel}). Pay once — no subscription. ${PAYMENT.managePathLabel}.`;
@@ -103,10 +88,6 @@ export function describeUnlockOffer(pricing: UnlockPricing = defaultUnlockPricin
   return `One-time unlock for ${PAYMENT.oneTimePriceLabel}. Pay once — no subscription. Influencer codes can lower the price to ${PAYMENT.discountedPriceLabel}. ${PAYMENT.managePathLabel}.`;
 }
 
-/**
- * Gate a limited import action. Call before navigation into an import flow.
- * Manual create must not use this gate.
- */
 export function gateImportAction(
   usage: FreeTierUsage,
   entitlement: Entitlement = 'free',
@@ -127,7 +108,6 @@ export function gateImportAction(
   return { allowed: true, remaining, unlimited: false };
 }
 
-/** Actions that must never show an upgrade interrupt. */
 export const NO_UPGRADE_INTERRUPT_CONTEXTS = ['cook_mode', 'unfinished_import'] as const;
 
 export type NoUpgradeContext = (typeof NO_UPGRADE_INTERRUPT_CONTEXTS)[number];

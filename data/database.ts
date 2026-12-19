@@ -33,10 +33,6 @@ function applyMigrationSql(db: DbClient, sql: string): void {
   db.exec(sql);
 }
 
-/**
- * Idempotent Phase 2 DDL + tenant columns. Safe to re-run after SCHEMA_VERSION 2.
- * Used by migrate() and exposed for tests / repair paths.
- */
 export function applySchemaV2Extensions(db: DbClient): void {
   applyMigrationSql(db, MIGRATION_V2);
   ensureTenantColumns(db);
@@ -75,10 +71,6 @@ export function migrate(db: DbClient): void {
   });
 }
 
-/**
- * Async migration for SQLiteProvider / web (avoids sync APIs during boot).
- * Skips WAL journal mode — not reliable on wa-sqlite web.
- */
 export async function migrateAsync(db: SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA foreign_keys = ON');
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -101,18 +93,11 @@ export async function migrateAsync(db: SQLiteDatabase): Promise<void> {
   });
 }
 
-/**
- * Open (or reuse) the app database and apply migrations.
- * Prefer the client cached by `migrateDbIfNeeded` (SQLiteProvider boot) so
- * repositories share one connection with the provider.
- */
 export function getDatabase(): DbClient {
   if (cachedClient) {
     return cachedClient;
   }
 
-  // Lazy require keeps Jest / Node tests free of native expo-sqlite.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   const SQLite = require('expo-sqlite') as typeof import('expo-sqlite');
   const native = SQLite.openDatabaseSync(DATABASE_NAME);
   const client = createExpoDbClient(native);
@@ -121,14 +106,10 @@ export function getDatabase(): DbClient {
   return client;
 }
 
-/** Test / DI helper: set the active client (or clear with null). */
 export function setDatabaseForTests(client: DbClient | null): void {
   cachedClient = client;
 }
 
-/**
- * SQLiteProvider `onInit`: migrate and cache this connection as the app write path.
- */
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
   await migrateAsync(db);
   cachedClient = createExpoDbClient(db);

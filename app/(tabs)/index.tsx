@@ -44,7 +44,6 @@ export default function HomeScreen() {
         setContinueTitle(recipe.title);
       }
     } catch {
-      // DB may not be ready on first paint in some environments.
     }
   }, [byRecipeId]);
 

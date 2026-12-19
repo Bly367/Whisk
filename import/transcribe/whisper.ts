@@ -1,7 +1,3 @@
-/**
- * On-device speech-to-text using Whisper.
- * Uses tiny.en or base.en model for fast, offline transcription.
- */
 
 import { initWhisper } from 'whisper.rn';
 import type { WhisperContext } from 'whisper.rn';
@@ -29,28 +25,19 @@ export type WhisperError = {
   originalError?: unknown;
 };
 
-// Model hosting URLs (HuggingFace whisper.cpp GGML models)
 const MODEL_HOST = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main';
 const MODEL_FILES = {
   tiny: 'ggml-tiny.en.bin',
   base: 'ggml-base.en.bin',
 } as const;
 
-// Cached Whisper context (singleton per model size)
 let cachedContext: WhisperContext | null = null;
 let cachedModelSize: 'tiny' | 'base' | null = null;
 
-/**
- * Get model file path in document directory.
- */
 function getModelPath(modelSize: 'tiny' | 'base'): string {
   return `${FileSystem.documentDirectory}${MODEL_FILES[modelSize]}`;
 }
 
-/**
- * Ensure Whisper model is downloaded and ready to use.
- * Downloads on first call; subsequent calls return immediately if cached.
- */
 async function ensureModelDownloaded(
   modelSize: 'tiny' | 'base',
   onProgress?: (progress: number) => void,
@@ -58,14 +45,12 @@ async function ensureModelDownloaded(
   const modelPath = getModelPath(modelSize);
   const modelUrl = `${MODEL_HOST}/${MODEL_FILES[modelSize]}`;
 
-  // Check if model already exists
   const fileInfo = await FileSystem.getInfoAsync(modelPath);
   if (fileInfo.exists) {
     onProgress?.(1.0);
     return modelPath;
   }
 
-  // Download model with progress tracking
   const downloadResumable = FileSystem.createDownloadResumable(
     modelUrl,
     modelPath,
@@ -85,50 +70,33 @@ async function ensureModelDownloaded(
   return result.uri;
 }
 
-/**
- * Get or create Whisper context.
- * Reuses cached context if same model size.
- */
 async function getWhisperContext(
   modelSize: 'tiny' | 'base',
   onProgress?: (progress: number) => void,
   onModelProgress?: (progress: number) => void,
 ): Promise<WhisperContext> {
-  // Return cached context if same model
   if (cachedContext && cachedModelSize === modelSize) {
     return cachedContext;
   }
 
-  // Release old context if switching models
   if (cachedContext) {
     await cachedContext.release();
     cachedContext = null;
     cachedModelSize = null;
   }
 
-  // Download model if needed
   const modelPath = await ensureModelDownloaded(modelSize, onModelProgress ?? onProgress);
 
-  // Initialize Whisper context
   const context = await initWhisper({
     filePath: modelPath,
   });
 
-  // Cache for reuse
   cachedContext = context;
   cachedModelSize = modelSize;
 
   return context;
 }
 
-/**
- * Transcribe audio file using on-device Whisper model.
- * Downloads model on first use (lazy initialization with progress callback).
- *
- * @param audioPath - Local file path to audio file (16kHz mono WAV)
- * @param options - Transcription options
- * @returns Transcript text and metadata, or error
- */
 export async function transcribeAudio(
   audioPath: string,
   options?: {
@@ -141,12 +109,10 @@ export async function transcribeAudio(
   const startTime = Date.now();
 
   try {
-    // Get or initialize Whisper context (may download model on first use)
     const context = await getWhisperContext(modelSize, undefined, (downloadProgress) => {
       options?.onProgress?.('downloading_model', downloadProgress);
     });
 
-    // Transcribe audio
     options?.onProgress?.('transcribing', 0);
     const transcribeOptions: Parameters<WhisperContext['transcribe']>[1] & {
       onProgress?: (progress: number) => void;
@@ -161,7 +127,6 @@ export async function transcribeAudio(
       segments?: { t0: number; t1: number; text: string }[];
     };
 
-    // Map transcription completion to 50-100% progress
     options?.onProgress?.('transcribing', 1.0);
 
     const durationMs = Date.now() - startTime;
@@ -202,10 +167,6 @@ export async function transcribeAudio(
   }
 }
 
-/**
- * Check if Whisper model is downloaded and ready to use.
- * Returns download progress (0-1) or null if not started.
- */
 export async function checkWhisperModelStatus(
   modelSize: 'tiny' | 'base' = 'tiny',
 ): Promise<{ ready: boolean; progress: number | null }> {
@@ -223,10 +184,6 @@ export async function checkWhisperModelStatus(
   }
 }
 
-/**
- * Download Whisper model for offline use.
- * Only needs to be called once; model persists in app documents.
- */
 export async function downloadWhisperModel(
   modelSize: 'tiny' | 'base' = 'tiny',
   onProgress?: (progress: number) => void,

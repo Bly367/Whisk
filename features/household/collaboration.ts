@@ -2,7 +2,6 @@ import type { GroceryListWithItems, HouseholdMember, HouseholdWithMembers } from
 import type { Repositories } from '@/data/repositories';
 import { createId } from '@/data/util';
 
-/** Generic authz denial — never include foreign row bodies in the message. */
 export class HouseholdAuthzError extends Error {
   readonly code = 'HOUSEHOLD_AUTHZ_DENIED' as const;
 
@@ -13,7 +12,6 @@ export class HouseholdAuthzError extends Error {
 }
 
 export type CreateHouseholdInput = {
-  /** Optional stable id (sync mirror / tests). */
   id?: string;
   name: string;
   ownerUserId: string;
@@ -73,10 +71,6 @@ export function createHouseholdCollaboration(repos: Repositories) {
     }
   }
 
-  /**
-   * Bind local grocery list(s) to a household so Shop realtime can arm.
-   * Attaches every untenanted list; creates a shared list if none exist for the household.
-   */
   function ensureSharedGroceryList(householdId: string): GroceryListWithItems {
     const household = repos.households.getById(householdId);
     if (!household) {
@@ -196,5 +190,4 @@ export function createHouseholdCollaboration(repos: Repositories) {
 
 export type HouseholdCollaboration = ReturnType<typeof createHouseholdCollaboration>;
 
-/** Stable id helper for sync mirrors (re-export createId for feature callers). */
 export { createId as createLocalId };

@@ -1,7 +1,3 @@
-/**
- * Content-Security-Policy for Whisk web/desktop surfaces (SECURITY.md).
- * No unsafe-eval; object-src none; frame-ancestors none.
- */
 export const WHISK_WEB_CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -15,5 +11,4 @@ export const WHISK_WEB_CSP = [
   "form-action 'self'",
 ].join('; ');
 
-/** MV3 extension_pages CSP (no remote script). */
 export const WHISK_EXTENSION_PAGES_CSP = "script-src 'self'; object-src 'none'; base-uri 'self'";

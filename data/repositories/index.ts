@@ -41,7 +41,6 @@ export function createRepositories(db: DbClient): Repositories {
 
 let cached: Repositories | null = null;
 
-/** App singleton repositories (SQLite is source of truth). */
 export function getRepositories(): Repositories {
   if (!cached) {
     cached = createRepositories(getDatabase());

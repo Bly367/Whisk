@@ -65,7 +65,6 @@ export default function AddScreen() {
       return;
     }
 
-    // Limits shown BEFORE the import starts — never mid-import.
     const gate = gateImportAction(usage, entitlement);
     if (!gate.allowed) {
       if (!mayShowUpgradePrompt('add_boundary')) {

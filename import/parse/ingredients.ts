@@ -4,7 +4,6 @@ const UNIT_PATTERN =
   /^(fl\s+oz|tsp|teaspoons?|tbsp|tablespoons?|cups?|oz|ounces?|lb|lbs|pounds?|grams?|g|kg|ml|l|cloves?|cans?|packages?|pinch|pinches|sticks?|bunch(?:es)?|sprigs?|slices?|fillets?|stalks?|rind)\b\s*(.*)$/i;
 
 export function parseIngredientLine(line: string, position = 0): IngredientInput {
-  // Strip emoji bullets and common list markers
   const cleaned = line
     .replace(/^(?:🔸|🔹|▪\ufe0f?|•|-|\*)\s*/u, '')
     .replace(/\s+/g, ' ')

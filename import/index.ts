@@ -1,9 +1,3 @@
-/**
- * Whisk import pipeline (W4) — replaceable adapters + preview before save.
- *
- * @example
- * import { runImport, commitImportDraft, useImportSessionStore } from '@/import';
- */
 
 export type * from '@/import/types';
 
@@ -39,12 +33,10 @@ export { parseIngredientLine } from '@/import/parse/ingredients';
 export { scoreDraft } from '@/import/score';
 export { runAutoImport } from '@/import/autoImport';
 
-/** OS share intent handling */
 export { parseShareIntent } from '@/import/shareIntent';
 export type { ParsedShareIntent } from '@/import/shareIntent';
 export { useShareIntentHandler } from '@/import/shareIntentHandler';
 
-/** Phase 2 compatibility packs (Paprika / JSON / Markdown) — see `@/import/compat`. */
 export {
   listCompatAdapters,
   previewCompatImport,

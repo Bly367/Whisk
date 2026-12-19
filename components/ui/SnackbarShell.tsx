@@ -13,10 +13,6 @@ export type SnackbarShellProps = {
   testID?: string;
 };
 
-/**
- * Snackbar shell for short confirmations and Undo.
- * Presentation only in W1 — wire actions in later workstreams.
- */
 export function SnackbarShell({
   message,
   actionLabel,

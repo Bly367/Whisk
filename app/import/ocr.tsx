@@ -12,9 +12,6 @@ import { radius, spacing } from '@/constants/tokens';
 import { ocrAdapter, useImportSessionStore } from '@/import';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/**
- * OCR / photo path — pick/take photo → recognize text → preview draft.
- */
 export default function ImportOcrScreen() {
   const { colors } = useTheme();
   const [isProcessing, setIsProcessing] = useState(false);

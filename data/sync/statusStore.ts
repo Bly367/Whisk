@@ -1,15 +1,6 @@
 import type { SyncBannerStatus } from '@/data/contracts';
 import { create } from 'zustand';
 
-/**
- * UI/session store for sync banner presentation only.
- * Domain data lives in SQLite — do not put recipes/plans/lists here.
- *
- * Cloud `synced` is only set via `markRemoteSyncSucceeded`, which requires a
- * prior successful local persist (`lastLocalPersistAt`). Prefer
- * `markLocalPersisted` / `reportLocalPersist*` for local writes; do not call
- * `setStatus('synced')` (excluded from SettableSyncBannerStatus).
- */
 export type SettableSyncBannerStatus = Exclude<SyncBannerStatus, 'synced'>;
 
 export type SyncStatusState = {
@@ -21,9 +12,7 @@ export type SyncStatusState = {
   markPersistFailed: (detail?: string) => void;
   markOffline: () => void;
   resetToLocalOk: () => void;
-  /** After local persist — show syncing. No-op (needs_attention) if never persisted. */
   markRemoteSyncStarted: () => void;
-  /** Cloud success only when local persist already succeeded. */
   markRemoteSyncSucceeded: () => void;
   markRemoteSyncFailed: (detail?: string) => void;
 };
@@ -89,7 +78,6 @@ export const useSyncStatusStore = create<SyncStatusState>((set, get) => ({
     }),
 }));
 
-/** Imperative helpers for repositories / autosave (outside React). */
 export function reportLocalPersistSuccess(): void {
   useSyncStatusStore.getState().markLocalPersisted();
 }
@@ -98,10 +86,6 @@ export function reportLocalPersistFailure(detail?: string): void {
   useSyncStatusStore.getState().markPersistFailed(detail);
 }
 
-/**
- * Run a domain write and update the sync banner from the outcome.
- * Success is reported only after `fn` returns without throwing.
- */
 export function withLocalPersist<T>(fn: () => T, failureDetail?: string): T {
   try {
     const result = fn();
@@ -115,10 +99,6 @@ export function withLocalPersist<T>(fn: () => T, failureDetail?: string): T {
   }
 }
 
-/**
- * Map local domain sync flags to banner status.
- * Never maps to cloud "synced" until a real cloud sync exists.
- */
 export function bannerStatusFromLocal(
   local: 'synced_local' | 'pending' | 'needs_attention',
 ): SyncBannerStatus {

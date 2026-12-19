@@ -1,7 +1,3 @@
-/**
- * P2-W6 — Replaceable compatibility import/export adapters.
- * Paprika + common JSON/Markdown packs; preview before commit.
- */
 
 import type { CompatFormat, CookStep, IngredientInput } from '@/data/contracts';
 import type { ConfidenceLevel, FieldConfidence, ImportWarning } from '@/import/types';
@@ -12,7 +8,6 @@ export type CompatConflictPolicy = 'skip' | 'create_new' | 'overwrite';
 
 export type CompatMatchExistingBy = 'none' | 'externalUid' | 'sourceUrl';
 
-/** Format-specific draft — never written to recipes until commit. */
 export type CompatImportDraft = {
   id: string;
   format: CompatFormat;
@@ -31,7 +26,6 @@ export type CompatImportDraft = {
   instructions: CookStep[];
   tags: string[];
   confidence: FieldConfidence;
-  /** 0–1 aggregate for CompatImportJob.confidence */
   overallConfidence: number;
   warnings: ImportWarning[];
   sourceEvidence: string | null;

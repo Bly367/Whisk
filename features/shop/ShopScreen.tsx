@@ -125,7 +125,6 @@ export function ShopScreen() {
     try {
       const { grocery } = getRepositories();
       const current = grocery.list().find((item) => item.mealPlanId === preview.mealPlanId);
-      // Create first, then retire prior list — never soft-delete before create.
       const { created, replacedListId, replacedListName } = replaceGroceryListFromPreview(
         grocery,
         preview,
@@ -147,7 +146,6 @@ export function ShopScreen() {
         clearUndoTimer();
       }
     } catch (error) {
-      // Prior list untouched if create threw
       reportLocalPersistFailure(
         error instanceof Error ? error.message : 'Could not save grocery list',
       );
@@ -233,7 +231,6 @@ export function ShopScreen() {
       const next = unmergeGroceryItem(grocery, list, item);
       setList(next);
     } catch {
-      // failure already reported
     }
   };
 

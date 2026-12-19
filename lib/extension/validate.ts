@@ -166,10 +166,6 @@ function normalizePayload(raw: unknown): ExtensionCapturePayload | { error: Exte
   return payload;
 }
 
-/**
- * Validate an untrusted extension → app message.
- * Returns a sanitized typed envelope; never echoes attacker-controlled extra keys.
- */
 export function validateExtensionMessage(raw: unknown): ExtensionValidationResult {
   if (!isPlainObject(raw)) {
     return fail('invalid_envelope', 'Extension message must be a plain object.');
@@ -194,7 +190,6 @@ export function validateExtensionMessage(raw: unknown): ExtensionValidationResul
     payload: normalized,
   };
 
-  // Explicit allowlist copy — drop __proto__ / constructor / unknown authority keys.
   return { ok: true, message };
 }
 

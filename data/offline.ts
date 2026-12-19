@@ -8,10 +8,6 @@ import type {
 import type { DbClient } from '@/data/client';
 import { createRepositories } from '@/data/repositories';
 
-/**
- * Offline read path — all data comes from local SQLite.
- * Feature screens should use these (or repositories) rather than network.
- */
 export function createOfflineReader(db: DbClient) {
   const repos = createRepositories(db);
 
