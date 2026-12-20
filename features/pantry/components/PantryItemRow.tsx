@@ -26,6 +26,7 @@ export function PantryItemRow({ item, onConsume, onEdit, testID }: PantryItemRow
           backgroundColor: colors.card,
           borderColor: colors.border,
           opacity: depleted ? 0.55 : 1,
+          ...colors.elevation.soft,
         },
       ]}
       testID={testID}

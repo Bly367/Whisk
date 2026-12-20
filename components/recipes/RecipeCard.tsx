@@ -45,13 +45,19 @@ export function RecipeCard({
           ...styles.card,
           backgroundColor: colors.card,
           borderColor: colors.border,
-          opacity: state.pressed ? 0.92 : 1,
+          opacity: state.pressed ? 0.94 : 1,
+          transform: state.pressed ? [{ scale: 0.99 }] : undefined,
+          ...colors.elevation.soft,
         })
       }
     >
-      <View style={[styles.thumb, { backgroundColor: colors.brand.yolkSoft }]} accessible={false} />
+      <View
+        style={[styles.thumb, { backgroundColor: colors.brand.yolkSoft }]}
+        accessible={false}
+        testID={`recipe-card-image-${recipe.id}`}
+      />
       <View style={styles.body}>
-        <Text variant="headline" numberOfLines={2}>
+        <Text variant="title2" numberOfLines={2} style={styles.title}>
           {recipe.title}
         </Text>
         {recipe.status === 'draft' ? (
@@ -61,14 +67,14 @@ export function RecipeCard({
         ) : null}
         <View style={styles.meta}>
           {time ? (
-            <Text variant="caption" tone="secondary">
-              {time}
-            </Text>
+            <View style={[styles.pill, { backgroundColor: colors.brand.yolkSoft }]}>
+              <Text variant="caption">{time}</Text>
+            </View>
           ) : null}
           {recipe.rating != null ? (
-            <Text variant="caption" tone="secondary">
-              ★ {recipe.rating.toFixed(1)}
-            </Text>
+            <View style={[styles.pill, { backgroundColor: colors.sunken }]}>
+              <Text variant="caption">★ {recipe.rating.toFixed(1)}</Text>
+            </View>
           ) : null}
         </View>
         {tags.length ? (
@@ -107,21 +113,31 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.card,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
   },
   thumb: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.control,
+    width: 88,
+    height: 88,
+    borderRadius: radius.thumb,
   },
   body: {
     flex: 1,
     gap: spacing.xs,
   },
+  title: {
+    fontSize: 18,
+    lineHeight: 24,
+  },
   meta: {
     flexDirection: 'row',
-    gap: spacing.md,
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  pill: {
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
   },
   match: {
     marginTop: spacing.xs,

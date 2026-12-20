@@ -2,7 +2,7 @@ import { SymbolView } from 'expo-symbols';
 import type { AndroidSymbol } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import { Tabs } from 'expo-router';
-import { Platform, type ColorValue } from 'react-native';
+import { Platform, StyleSheet, type ColorValue } from 'react-native';
 
 import { ProfileButton } from '@/components/ui/ProfileButton';
 import { useClientOnlyValue } from '@/components/useClientOnlyValue';
@@ -28,16 +28,20 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.brand.yolk,
+        tabBarActiveTintColor: colors.brand.yolkPressed,
         tabBarInactiveTintColor: colors.tabInactive,
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.border,
-          minHeight: tabMinHeight + 8,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          minHeight: tabMinHeight + 12,
+          paddingTop: 4,
+          ...colors.elevation.soft,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '500',
+          fontSize: 11,
+          fontWeight: '700',
+          fontFamily: 'Nunito_600SemiBold',
         },
         tabBarItemStyle: {
           minHeight: tabMinHeight,
@@ -48,7 +52,8 @@ export default function TabLayout() {
         headerTintColor: colors.textPrimary,
         headerShadowVisible: false,
         headerTitleStyle: {
-          fontWeight: '600',
+          fontWeight: '700',
+          fontFamily: 'Fraunces_700Bold',
           color: colors.textPrimary,
         },
       }}

@@ -27,11 +27,11 @@ export function PlaceholderHero({
       <View
         style={[
           styles.accent,
-          { backgroundColor: colors.brand.yolkSoft, borderColor: colors.border },
+          { backgroundColor: colors.brand.yolk, borderColor: colors.brand.yolkPressed },
         ]}
       />
       <Text variant="title1">{title}</Text>
-      <Text variant="body" tone="secondary">
+      <Text variant="body" tone="secondary" style={styles.body}>
         {body}
       </Text>
       {actionLabel && onAction ? (
@@ -46,11 +46,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   accent: {
-    width: 40,
-    height: 6,
+    width: 36,
+    height: 5,
     borderRadius: radius.pill,
     borderWidth: StyleSheet.hairlineWidth,
     marginBottom: spacing.xs,
+  },
+  body: {
+    maxWidth: 340,
   },
   cta: {
     alignSelf: 'flex-start',

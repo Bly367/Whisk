@@ -538,6 +538,8 @@ export default function PlanScreen() {
             {
               backgroundColor: colors.card,
               borderColor: day.isToday ? colors.brand.yolk : colors.border,
+              borderWidth: day.isToday ? 1.5 : StyleSheet.hairlineWidth,
+              ...colors.elevation.soft,
             },
           ]}
           testID={`plan-day-${day.date}`}
@@ -757,8 +759,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   weekNav: {
-    borderWidth: 1,
-    borderRadius: radius.control,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -789,7 +791,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   dayCard: {
-    borderWidth: 1,
     borderRadius: radius.card,
     padding: spacing.lg,
     gap: spacing.md,

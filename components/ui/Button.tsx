@@ -41,7 +41,8 @@ export function Button({
           ? colors.card
           : 'transparent';
 
-  const borderColor = variant === 'secondary' ? colors.border : 'transparent';
+  const borderColor =
+    variant === 'secondary' ? colors.border : variant === 'tertiary' ? 'transparent' : 'transparent';
 
   const labelColor =
     variant === 'primary'
@@ -67,7 +68,10 @@ export function Button({
           backgroundColor:
             variant === 'primary' && pressed ? colors.brand.yolkPressed : backgroundColor,
           borderColor,
-          opacity: isDisabled ? 0.45 : 1,
+          opacity: isDisabled ? 0.45 : pressed && variant !== 'primary' ? 0.88 : 1,
+          transform: pressed ? [{ scale: 0.98 }] : undefined,
+          ...(variant === 'primary' && !isDisabled ? colors.elevation.yolkGlow : null),
+          ...(variant === 'secondary' && !isDisabled ? colors.elevation.soft : null),
         };
         const resolved = typeof style === 'function' ? style(state) : style;
         return [ensureMinTouchTarget(base), resolved];
@@ -77,7 +81,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={labelColor} />
       ) : (
-        <Text variant="callout" style={{ color: labelColor }}>
+        <Text variant="callout" style={{ color: labelColor, fontWeight: '700' }}>
           {label}
         </Text>
       )}
@@ -87,11 +91,11 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 48,
+    minHeight: 52,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: radius.control,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

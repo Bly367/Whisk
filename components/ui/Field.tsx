@@ -47,9 +47,10 @@ export function Field({
           styles.input,
           multiline && styles.multiline,
           {
-            backgroundColor: colors.sunken,
+            backgroundColor: colors.card,
             borderColor: colors.border,
             color: colors.textPrimary,
+            ...colors.elevation.soft,
           },
         ]}
       />
@@ -62,13 +63,14 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   input: {
-    minHeight: 48,
-    borderWidth: 1,
+    minHeight: 52,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.control,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     fontSize: 16,
     lineHeight: 24,
+    fontFamily: 'Nunito_400Regular',
   },
   multiline: {
     minHeight: 96,
