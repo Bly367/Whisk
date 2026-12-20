@@ -1,5 +1,6 @@
 import { websiteAdapter } from '@/import/adapters/websiteAdapter';
 import { commitAutoImportDraft, ImportCommitError, type CommitImportOptions } from '@/import/commit';
+import { withCachedRecipeImage } from '@/import/images/prepare';
 import { parseRecipeText, type ParseRecipeBudget } from '@/import/parse/parseRecipeText';
 import { detectSource } from '@/import/parse/url';
 import { fetchSocialMeta, type SocialMeta } from '@/import/social/socialMeta';
@@ -353,10 +354,15 @@ async function safeWebsiteImport(
     return null;
   }
 }
+function withSocialImage(draft: ImportDraft, meta: SocialMeta | null): ImportDraft {
+  if (draft.imageUri || !meta?.imageUrl) return draft;
+  return { ...draft, imageUri: meta.imageUrl };
+}
+
 async function safePastedDraft(text: string, meta: SocialMeta, budget: ParseRecipeBudget): Promise<ImportDraft | null> {
   try {
     const social = ['instagram', 'tiktok', 'facebook', 'youtube', 'pinterest'].includes(meta.source);
-    return await parseRecipeText(text, {
+    const draft = await parseRecipeText(text, {
       sourceKind: 'share_sheet',
       sourceUrl: meta.canonicalUrl,
       sourceName: meta.source,
@@ -364,6 +370,7 @@ async function safePastedDraft(text: string, meta: SocialMeta, budget: ParseReci
       heuristicKind: social ? 'social' : 'paste',
       budget,
     });
+    return draft ? withSocialImage(draft, meta) : null;
   } catch {
     return null;
   }
@@ -424,7 +431,7 @@ async function safeTranscriptDraft(
   payloadSharedText?: string,
 ): Promise<ImportDraft | null> {
   try {
-    return await parseRecipeText(text, {
+    const draft = await parseRecipeText(text, {
       sourceKind: 'share_sheet',
       segments,
       sourceUrl: meta?.canonicalUrl ?? null,
@@ -434,6 +441,7 @@ async function safeTranscriptDraft(
       heuristicKind: 'transcript',
       budget,
     });
+    return draft ? withSocialImage(draft, meta) : null;
   } catch {
     return null;
   }
@@ -455,10 +463,11 @@ async function save(
   hints?: string[],
   options?: CommitImportOptions & { allowIngredientsOnly?: boolean },
 ): Promise<AutoImportResult> {
+  const prepared = await withCachedRecipeImage(draft);
   const tagged = {
-    ...draft,
+    ...prepared,
     sourceName,
-    notes: [source === 'audio' ? `Transcript: ${(draft.sourceEvidence ?? '').slice(0, 4000)}` : null, draft.notes, `Imported automatically from ${source}.`].filter(Boolean).join('\n'),
+    notes: [source === 'audio' ? `Transcript: ${(prepared.sourceEvidence ?? '').slice(0, 4000)}` : null, prepared.notes, `Imported automatically from ${source}.`].filter(Boolean).join('\n'),
   };
   onStage('saving');
   let recipe: { id: string };

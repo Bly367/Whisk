@@ -1,3 +1,4 @@
+import { sanitizeRecipeImageUrl } from '@/import/images';
 import { canonicalizeUrl, detectSource, type DetectedSource } from '@/import/parse/url';
 import { fetchText, type FetchTextOptions, type FetchTextResult } from '@/import/net/fetchText';
 import { isPublicHttpsUrl } from '@/import/net/publicUrl';
@@ -7,6 +8,7 @@ export type SocialMeta = {
   canonicalUrl: string;
   caption?: string;
   author?: string;
+  imageUrl?: string;
   videoUrl?: string;
   transcriptUrl?: string;
   transcriptSource?: string;
@@ -154,6 +156,10 @@ export async function fetchSocialMeta(
       .trim();
   let videoUrl =
     directHttps(meta(html, 'og:video')) ?? directHttps(meta(html, 'og:video:secure_url'));
+  let imageUrl =
+    sanitizeRecipeImageUrl(meta(html, 'og:image'), url) ??
+    sanitizeRecipeImageUrl(meta(html, 'twitter:image'), url) ??
+    undefined;
   let transcriptUrl: string | undefined;
   let transcriptSource: string | undefined;
   let subtitleSummary: string | undefined;
@@ -186,7 +192,7 @@ export async function fetchSocialMeta(
         `https://www.instagram.com/api/v1/oembed/?url=${encodeURIComponent(instagramOEmbedParamUrl(url))}`,
         { headers: { Accept: 'application/json' } },
       );
-      let data: { title?: unknown; author_name?: unknown } | null = null;
+      let data: { title?: unknown; author_name?: unknown; thumbnail_url?: unknown } | null = null;
       try {
         data = JSON.parse(oembed.text);
       } catch {
@@ -200,6 +206,9 @@ export async function fetchSocialMeta(
         caption = data.title;
         trace.caption = 'oembed';
         if (typeof data.author_name === 'string' && data.author_name.trim()) author = data.author_name;
+        if (!imageUrl && typeof data.thumbnail_url === 'string') {
+          imageUrl = sanitizeRecipeImageUrl(data.thumbnail_url, url) ?? undefined;
+        }
       }
     } catch {
       trace.oembed = 'error';
@@ -236,6 +245,11 @@ export async function fetchSocialMeta(
         ? contents.map((entry: { desc?: string }) => entry.desc ?? '').join('\n')
         : typeof item.desc === 'string' ? item.desc : caption;
       videoUrl = item.video?.playAddr || item.video?.downloadAddr || videoUrl;
+      if (!imageUrl) {
+        const cover =
+          item.video?.originCover || item.video?.cover || item.video?.dynamicCover || undefined;
+        imageUrl = sanitizeRecipeImageUrl(cover, url) ?? undefined;
+      }
       const subtitles = Array.isArray(item.video?.subtitleInfos) ? item.video.subtitleInfos : [];
       subtitleSummary = subtitles.length
         ? subtitles.map((entry: { Source?: string; LanguageCodeName?: string; Format?: string }) => `${entry.Source ?? ''}:${entry.LanguageCodeName ?? ''}:${entry.Format ?? ''}`).join(', ')
@@ -253,8 +267,14 @@ export async function fetchSocialMeta(
       const oembed = await get(
         `https://www.tiktok.com/oembed?url=${encodeURIComponent(`https://www.tiktok.com${target.pathname}`)}`,
       );
-      const title = JSON.parse(oembed.text).title;
-      if (typeof title === 'string') caption = title;
+      const oembedData = JSON.parse(oembed.text) as {
+        title?: unknown;
+        thumbnail_url?: unknown;
+      };
+      if (typeof oembedData.title === 'string') caption = oembedData.title;
+      if (!imageUrl && typeof oembedData.thumbnail_url === 'string') {
+        imageUrl = sanitizeRecipeImageUrl(oembedData.thumbnail_url, url) ?? undefined;
+      }
     } catch {
     }
     }
@@ -269,6 +289,7 @@ export async function fetchSocialMeta(
     canonicalUrl: url,
     caption: caption || undefined,
     author,
+    imageUrl,
     videoUrl,
     transcriptUrl,
     transcriptSource,

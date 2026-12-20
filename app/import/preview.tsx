@@ -1,9 +1,11 @@
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { ConfidenceBanner } from '@/components/import/ConfidenceBanner';
 import { ConfidenceField } from '@/components/import/ConfidenceField';
+import { pickRecipePhotoSource, RecipePhoto } from '@/components/recipes/RecipePhoto';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
@@ -15,6 +17,7 @@ import {
   parseIngredientLine,
   useImportSessionStore,
 } from '@/import';
+import { withCachedRecipeImage } from '@/import/images';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function ImportPreviewScreen() {
@@ -81,15 +84,53 @@ export default function ImportPreviewScreen() {
     patchDraft({ instructions });
   };
 
-  const handleSave = () => {
+  const openLibrary = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setSaveError('Allow photo access to add a recipe picture.');
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.9,
+    });
+    if (!result.canceled && result.assets[0]?.uri) {
+      patchDraft({ imageUri: result.assets[0].uri });
+    }
+  };
+
+  const openCamera = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      setSaveError('Allow camera access to take a recipe picture.');
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ['images'],
+      quality: 0.9,
+    });
+    if (!result.canceled && result.assets[0]?.uri) {
+      patchDraft({ imageUri: result.assets[0].uri });
+    }
+  };
+
+  const handlePickPhoto = () => {
+    pickRecipePhotoSource({ library: () => void openLibrary(), camera: () => void openCamera() });
+  };
+
+  const handleSave = async () => {
     setSaveError(null);
     setSavedNote(null);
     setSaving();
     try {
-      const recipe = commitImportDraft(draft, {
+      const prepared = await withCachedRecipeImage(draft);
+      if (prepared.imageUri !== draft.imageUri) {
+        patchDraft({ imageUri: prepared.imageUri });
+      }
+      const recipe = commitImportDraft(prepared, {
         alreadySavedDraftIds: savedDraftIds,
       });
-      setSaved(recipe.id, draft.id);
+      setSaved(recipe.id, prepared.id);
       setSavedNote('Saved locally. You can find it in Recipes.');
     } catch (error) {
       const message =
@@ -105,6 +146,15 @@ export default function ImportPreviewScreen() {
         Check everything below. Low-confidence fields are marked for review. Manual imports are
         saved only after you confirm.
       </Text>
+
+      <RecipePhoto
+        uri={draft.imageUri}
+        variant="preview"
+        title={draft.title}
+        editable
+        onPickPhoto={handlePickPhoto}
+        testID="preview-photo"
+      />
 
       {draft.warnings.length > 0 ? (
         <View style={styles.warnings} testID="preview-warnings">

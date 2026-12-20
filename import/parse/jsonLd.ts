@@ -1,6 +1,7 @@
 import type { CookStep, IngredientInput } from '@/data/contracts';
 import { createId, nowIso } from '@/data/util';
 
+import { pickBestRecipeImage, sanitizeRecipeImageUrl } from '@/import/images';
 import { parseIngredientLine } from '@/import/parse/ingredients';
 import type { FieldConfidence, ImportDraft, ImportWarning } from '@/import/types';
 
@@ -79,12 +80,12 @@ function flattenInstructions(value: unknown): string[] {
   });
 }
 
-function imageUri(value: unknown): string | null {
+function legacyImageUri(value: unknown, sourceUrl: string): string | null {
   const candidate = Array.isArray(value) ? value[0] : value;
-  if (typeof candidate === 'string') return candidate;
+  if (typeof candidate === 'string') return sanitizeRecipeImageUrl(candidate, sourceUrl);
   if (candidate && typeof candidate === 'object') {
     const url = (candidate as JsonLd).url;
-    return typeof url === 'string' ? url : null;
+    return typeof url === 'string' ? sanitizeRecipeImageUrl(url, sourceUrl) : null;
   }
   return null;
 }
@@ -112,7 +113,7 @@ export type ExtractedRecipe = {
   sourceEvidence: string;
 };
 
-export function extractRecipeJsonLd(html: string, _sourceUrl: string): ExtractedRecipe | null {
+export function extractRecipeJsonLd(html: string, sourceUrl: string): ExtractedRecipe | null {
   const scripts = [
     ...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi),
   ];
@@ -160,13 +161,17 @@ export function extractRecipeJsonLd(html: string, _sourceUrl: string): Extracted
         servings: recipe.recipeYield ? 'high' : 'low',
         times: recipe.prepTime || recipe.cookTime ? 'high' : 'unknown',
         notes: recipe.description ? 'medium' : 'unknown',
-        image: recipe.image ? 'high' : 'unknown',
+        image: 'unknown',
       };
+
+      const imageUri =
+        pickBestRecipeImage(html, sourceUrl) ?? legacyImageUri(recipe.image, sourceUrl);
+      confidence.image = imageUri ? 'high' : 'unknown';
 
       return {
         title,
         notes: cleanText(recipe.description) || null,
-        imageUri: imageUri(recipe.image),
+        imageUri,
         sourceName: authorName(recipe.author),
         servings: parseServings(recipe.recipeYield),
         prepMinutes: parseDurationMinutes(recipe.prepTime),
@@ -205,7 +210,7 @@ export function extractPageMetadata(html: string): {
   return {
     title: meta('og:title') ?? titleTag,
     description: meta('og:description') ?? meta('description'),
-    imageUri: meta('og:image'),
+    imageUri: meta('og:image') ?? meta('twitter:image') ?? meta('twitter:image:src'),
   };
 }
 
