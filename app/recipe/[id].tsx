@@ -80,32 +80,41 @@ export default function RecipeDetailScreen() {
         <View
           style={[
             styles.hero,
-            { backgroundColor: colors.brand.yolkSoft, borderColor: colors.border },
+            {
+              backgroundColor: colors.brand.yolkSoft,
+              borderColor: colors.border,
+              ...colors.elevation.soft,
+            },
           ]}
           accessible={false}
+          testID="recipe-detail-hero"
         />
-        <Text variant="title1">{recipe.title}</Text>
+        <Text variant="display" style={styles.title}>
+          {recipe.title}
+        </Text>
 
         <View style={styles.metaPills}>
           {total != null ? (
             <View style={[styles.metaPill, { backgroundColor: colors.brand.yolkSoft }]}>
-              <Text variant="callout" style={{ fontSize: 14 }}>
-                🕐 {total} min
+              <Text variant="caption" style={styles.metaPillText}>
+                {total} min
               </Text>
             </View>
           ) : null}
           {recipe.servings != null && recipe.servings > 0 ? (
-            <View style={[styles.metaPill, { backgroundColor: colors.brand.yolkSoft }]}>
-              <Text variant="callout" style={{ fontSize: 14 }}>
-                👥 {recipe.servings} servings
+            <View style={[styles.metaPill, { backgroundColor: colors.sunken }]}>
+              <Text variant="caption" style={styles.metaPillText}>
+                {recipe.servings} servings
               </Text>
             </View>
           ) : null}
-          <View style={[styles.metaPill, { backgroundColor: colors.brand.yolkSoft }]}>
-            <Text variant="callout" style={{ fontSize: 14 }}>
-              ⭐ Easy
-            </Text>
-          </View>
+          {tagNames.slice(0, 2).map((tag) => (
+            <View key={tag} style={[styles.metaPill, { backgroundColor: colors.sunken }]}>
+              <Text variant="caption" style={styles.metaPillText}>
+                {tag}
+              </Text>
+            </View>
+          ))}
         </View>
 
         {recipe.status === 'draft' ? (
@@ -143,12 +152,6 @@ export default function RecipeDetailScreen() {
           </View>
         ) : null}
 
-        {tagNames.length ? (
-          <Text variant="caption" tone="secondary">
-            {tagNames.join(' · ')}
-          </Text>
-        ) : null}
-
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Start cooking"
@@ -158,13 +161,14 @@ export default function RecipeDetailScreen() {
           style={({ pressed }) => [
             styles.startCookingBtn,
             {
-              backgroundColor: colors.brand.yolk,
-              opacity: pressed ? 0.9 : 1,
+              backgroundColor: pressed ? colors.brand.yolkPressed : colors.brand.yolk,
+              transform: pressed ? [{ scale: 0.98 }] : undefined,
+              ...colors.elevation.yolkGlow,
             },
           ]}
         >
-          <Text variant="title2" style={{ color: colors.textOnYolk }}>
-            👨‍🍳 Start cooking
+          <Text variant="headline" style={{ color: colors.textOnYolk, fontWeight: '700' }}>
+            Start cooking
           </Text>
         </Pressable>
 
@@ -194,7 +198,17 @@ export default function RecipeDetailScreen() {
         </View>
 
         <Text variant="title2">Ingredients</Text>
-        <View testID="ingredient-list">
+        <View
+          testID="ingredient-list"
+          style={[
+            styles.sectionCard,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              ...colors.elevation.soft,
+            },
+          ]}
+        >
           {recipe.ingredients.map((ing) => (
             <IngredientLine
               key={ing.id}
@@ -214,18 +228,47 @@ export default function RecipeDetailScreen() {
           .slice()
           .sort((a, b) => a.position - b.position)
           .map((step, index) => (
-            <View key={step.id} style={[styles.step, { borderColor: colors.border }]}>
-              <Text variant="callout">Step {index + 1}</Text>
-              <Text variant="body">{step.text}</Text>
+            <View
+              key={step.id}
+              style={[
+                styles.step,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                  ...colors.elevation.soft,
+                },
+              ]}
+            >
+              <View style={[styles.stepBadge, { backgroundColor: colors.brand.yolk }]}>
+                <Text variant="caption" style={{ color: colors.textOnYolk, fontWeight: '700' }}>
+                  {index + 1}
+                </Text>
+              </View>
+              <View style={styles.stepBody}>
+                <Text variant="callout" tone="secondary">
+                  Step {index + 1}
+                </Text>
+                <Text variant="body">{step.text}</Text>
+              </View>
             </View>
           ))}
 
         {recipe.notes ? (
           <>
             <Text variant="title2">Notes</Text>
-            <Text variant="body" tone="secondary">
-              {recipe.notes}
-            </Text>
+            <View
+              style={[
+                styles.notesCard,
+                {
+                  backgroundColor: colors.sunken,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Text variant="body" tone="secondary">
+                {recipe.notes}
+              </Text>
+            </View>
           </>
         ) : null}
       </ScrollView>
@@ -235,14 +278,17 @@ export default function RecipeDetailScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    padding: spacing.lg,
+    padding: spacing.lg + 2,
     gap: spacing.lg,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xxl + spacing.xl,
   },
   hero: {
-    height: 160,
+    height: 200,
     borderRadius: radius.card,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  title: {
+    marginTop: spacing.xs,
   },
   metaPills: {
     flexDirection: 'row',
@@ -252,33 +298,56 @@ const styles = StyleSheet.create({
   metaPill: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.chip,
+    borderRadius: radius.pill,
+  },
+  metaPillText: {
+    fontFamily: 'Nunito_600SemiBold',
   },
   startCookingBtn: {
-    minHeight: 60,
-    borderRadius: radius.card,
+    minHeight: 56,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.lg,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 6,
   },
   autoImportBanner: {
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.control,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   unitBlock: {
     gap: spacing.sm,
   },
+  sectionCard: {
+    borderRadius: radius.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
   step: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.card,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  stepBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  stepBody: {
+    flex: 1,
     gap: spacing.xs,
-    paddingBottom: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  notesCard: {
+    padding: spacing.lg,
+    borderRadius: radius.card,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   missing: {
     flex: 1,

@@ -25,7 +25,16 @@ export function ServingStepper({
   return (
     <View style={styles.wrap} testID={testID}>
       <Text variant="callout">Servings</Text>
-      <View style={styles.controls}>
+      <View
+        style={[
+          styles.controls,
+          {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+            ...colors.elevation.soft,
+          },
+        ]}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Decrease servings"
@@ -55,8 +64,8 @@ export function ServingStepper({
           style={(state) =>
             ensureMinTouchTarget({
               ...styles.step,
-              backgroundColor: colors.sunken,
-              borderColor: colors.border,
+              backgroundColor: colors.brand.yolkSoft,
+              borderColor: colors.brand.yolk,
               opacity: state.pressed ? 0.85 : 1,
             })
           }
@@ -100,17 +109,28 @@ export function IngredientLine({
 
   return (
     <View style={[styles.ingredient, { borderColor: colors.border }]} testID={testID}>
-      <Text variant="body">
-        {amount ? `${amount} ` : ''}
-        {name}
-        {note ? ` (${note})` : ''}
-      </Text>
-      {scaled.isScaled && scaled.original ? (
-        <Text variant="caption" tone="secondary" testID={testID ? `${testID}-original` : undefined}>
-          Originally {scaled.original}
-          {unit ? ` ${unit}` : ''}
+      <View style={[styles.bullet, { backgroundColor: colors.brand.yolk }]} />
+      <View style={styles.ingredientBody}>
+        <Text variant="body">
+          {amount ? (
+            <Text variant="body" style={{ fontFamily: 'Nunito_600SemiBold' }}>
+              {amount}{' '}
+            </Text>
+          ) : null}
+          {name}
+          {note ? ` (${note})` : ''}
         </Text>
-      ) : null}
+        {scaled.isScaled && scaled.original ? (
+          <Text
+            variant="caption"
+            tone="secondary"
+            testID={testID ? `${testID}-original` : undefined}
+          >
+            Originally {scaled.original}
+            {unit ? ` ${unit}` : ''}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -123,12 +143,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    alignSelf: 'flex-start',
+    padding: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   step: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.control,
-    borderWidth: 1,
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -138,8 +162,20 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   ingredient: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.md,
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  bullet: {
+    width: 8,
+    height: 8,
+    borderRadius: radius.pill,
+    marginTop: 8,
+  },
+  ingredientBody: {
+    flex: 1,
     gap: spacing.xs,
   },
 });

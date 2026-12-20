@@ -64,8 +64,19 @@ export default function RecipesScreen() {
         ]}
       >
         <Text variant="title1">Recipes</Text>
-        <View style={styles.searchContainer}>
-          <Text variant="body" style={{ color: colors.brand.yolk, fontSize: 20 }}>🔍</Text>
+        <View
+          style={[
+            styles.searchContainer,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              ...colors.elevation.soft,
+            },
+          ]}
+        >
+          <Text variant="body" style={{ color: colors.brand.yolkPressed, fontSize: 18 }}>
+            ⌕
+          </Text>
           <TextInput
             value={search}
             onChangeText={setSearch}
@@ -264,11 +275,13 @@ export default function RecipesScreen() {
             styles.fab,
             {
               backgroundColor: colors.brand.yolk,
-              shadowColor: colors.brand.yolk,
+              ...colors.elevation.yolkGlow,
             },
           ]}
         >
-          <Text variant="title1" style={{ color: colors.textOnYolk, lineHeight: 32 }}>+</Text>
+          <Text variant="title1" style={{ color: colors.textOnYolk, lineHeight: 32, fontFamily: 'Nunito_700Bold' }}>
+            +
+          </Text>
         </Pressable>
       ) : null}
     </Screen>
@@ -291,16 +304,11 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
     minHeight: 52,
     borderRadius: 26,
+    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
   },
   searchInput: {
     flex: 1,
@@ -339,14 +347,10 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: spacing.xl + 80,
     right: spacing.lg,
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 8,
   },
 });

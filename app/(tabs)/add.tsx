@@ -124,12 +124,14 @@ export default function AddScreen() {
               {
                 backgroundColor: colors.card,
                 borderColor: colors.border,
-                opacity: pressed ? 0.9 : 1,
+                opacity: pressed ? 0.92 : 1,
+                transform: pressed ? [{ scale: 0.99 }] : undefined,
+                ...colors.elevation.soft,
               },
             ]}
           >
             <View style={[styles.numberBadge, { backgroundColor: colors.brand.yolk }]}>
-              <Text variant="headline" style={{ color: colors.textOnYolk }}>
+              <Text variant="headline" style={{ color: colors.textOnYolk, fontWeight: '700' }}>
                 {index + 1}
               </Text>
             </View>
@@ -171,18 +173,13 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     padding: spacing.xl,
     borderRadius: radius.card,
-    borderWidth: 1,
-    minHeight: 100,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    minHeight: 104,
   },
   numberBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },

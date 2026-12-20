@@ -38,8 +38,9 @@ export function LimitNotice({
       style={[
         styles.box,
         {
-          backgroundColor: atLimit ? colors.brand.yolkSoft : colors.sunken,
+          backgroundColor: atLimit ? colors.brand.yolkSoft : colors.card,
           borderColor: atLimit ? colors.warning : colors.border,
+          ...colors.elevation.soft,
         },
       ]}
     >
@@ -63,6 +64,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radius.card,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });

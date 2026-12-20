@@ -123,7 +123,14 @@ export function PantryScreen() {
       </Text>
 
       <View
-        style={[styles.form, { backgroundColor: colors.sunken, borderColor: colors.border }]}
+        style={[
+          styles.form,
+          {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+            ...colors.elevation.soft,
+          },
+        ]}
         testID="pantry-form"
       >
         <Text variant="headline">{draft.id ? 'Edit item' : 'Add item'}</Text>
@@ -221,8 +228,8 @@ export function PantryScreen() {
 const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radius.control,
+    padding: spacing.xl,
+    borderRadius: radius.card,
     borderWidth: StyleSheet.hairlineWidth,
   },
   qtyRow: {

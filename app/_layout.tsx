@@ -3,12 +3,13 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } fro
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
 import {
-  useFonts,
   Nunito_700Bold,
   Nunito_600SemiBold,
   Nunito_400Regular,
 } from '@expo-google-fonts/nunito';
+import { Fraunces_700Bold, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import 'react-native-reanimated';
 
 import { DatabaseProvider } from '@/data/DatabaseProvider';
@@ -32,6 +33,8 @@ export default function RootLayout() {
     Nunito_700Bold,
     Nunito_600SemiBold,
     Nunito_400Regular,
+    Fraunces_700Bold,
+    Fraunces_600SemiBold,
   });
 
   useEffect(() => {

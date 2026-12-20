@@ -33,6 +33,7 @@ export function GroceryItemRow({
         {
           backgroundColor: colors.card,
           borderColor: colors.border,
+          ...colors.elevation.soft,
         },
       ]}
       testID={testID}

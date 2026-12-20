@@ -21,8 +21,9 @@ export function GuestModeBanner({ mode, testID = 'guest-mode-banner' }: Props) {
       style={[
         styles.row,
         {
-          backgroundColor: colors.sunken,
+          backgroundColor: colors.card,
           borderColor: colors.border,
+          ...colors.elevation.soft,
         },
       ]}
     >
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radius.card,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'flex-start',
   },
   dot: {

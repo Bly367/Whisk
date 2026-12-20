@@ -42,10 +42,18 @@ export function Chip({
           backgroundColor: selected ? colors.brand.yolkSoft : colors.sunken,
           borderColor: selected ? colors.brand.yolk : colors.border,
           opacity: isDisabled ? 0.45 : state.pressed ? 0.85 : 1,
+          transform: state.pressed ? [{ scale: 0.97 }] : undefined,
         })
       }
     >
-      <Text variant="callout" style={{ color: colors.textPrimary }}>
+      <Text
+        variant="caption"
+        style={{
+          color: colors.textPrimary,
+          fontFamily: 'Nunito_600SemiBold',
+          fontWeight: '600',
+        }}
+      >
         {label}
       </Text>
     </Pressable>
@@ -63,11 +71,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md + 2,
+    paddingVertical: spacing.sm + 2,
     borderRadius: radius.chip,
-    borderWidth: 1.5,
+    borderWidth: StyleSheet.hairlineWidth,
     justifyContent: 'center',
     alignItems: 'center',
+    minHeight: 40,
   },
 });

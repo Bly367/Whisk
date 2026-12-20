@@ -69,9 +69,16 @@ export default function HomeScreen() {
 
       {continueId && continueTitle ? (
         <View
-          style={[styles.continue, { backgroundColor: colors.card, borderColor: colors.border }]}
+          style={[
+            styles.continue,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              ...colors.elevation.soft,
+            },
+          ]}
         >
-          <Text variant="headline">Continue cooking</Text>
+          <Text variant="title2">Continue cooking</Text>
           <Text variant="body" tone="secondary">
             {continueTitle} — progress is saved if you leave.
           </Text>
@@ -83,9 +90,16 @@ export default function HomeScreen() {
         </View>
       ) : (
         <View
-          style={[styles.continue, { backgroundColor: colors.sunken, borderColor: colors.border }]}
+          style={[
+            styles.continue,
+            {
+              backgroundColor: colors.card,
+              borderColor: colors.border,
+              ...colors.elevation.soft,
+            },
+          ]}
         >
-          <Text variant="headline">Try cook mode</Text>
+          <Text variant="title2">Try cook mode</Text>
           <Text variant="body" tone="secondary">
             Large steps, screen stays awake, and your place is remembered after relaunch.
           </Text>
@@ -104,9 +118,9 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   continue: {
     gap: spacing.md,
-    padding: spacing.lg,
+    padding: spacing.xl,
     borderRadius: radius.card,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'flex-start',
   },
 });

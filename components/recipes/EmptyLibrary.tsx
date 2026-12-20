@@ -22,6 +22,7 @@ export function EmptyLibrary({ onAdd }: EmptyLibraryProps) {
           {
             backgroundColor: colors.brand.chick,
             borderColor: colors.border,
+            ...colors.elevation.soft,
           },
         ]}
       >
@@ -29,7 +30,7 @@ export function EmptyLibrary({ onAdd }: EmptyLibraryProps) {
         <View style={[styles.eye, styles.eyeRight, { backgroundColor: colors.textPrimary }]} />
         <View style={[styles.beak, { backgroundColor: colors.brand.yolkPressed }]} />
       </View>
-      <Text variant="title2">No recipes yet</Text>
+      <Text variant="title1">No recipes yet</Text>
       <Text variant="body" tone="secondary" style={styles.body}>
         Save your first recipe and it’ll show up here, ready to search, plan, and cook.
       </Text>
@@ -48,33 +49,34 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing.md,
     paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   chick: {
-    width: 64,
-    height: 64,
+    width: 72,
+    height: 72,
     borderRadius: radius.card,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     marginBottom: spacing.sm,
     position: 'relative',
   },
   eye: {
     position: 'absolute',
-    width: 6,
-    height: 6,
+    width: 7,
+    height: 7,
     borderRadius: radius.pill,
-    top: 22,
-    left: 18,
+    top: 24,
+    left: 20,
   },
   eyeRight: {
-    left: 40,
+    left: 44,
   },
   beak: {
     position: 'absolute',
-    width: 12,
-    height: 8,
-    borderRadius: 2,
-    top: 34,
-    left: 26,
+    width: 14,
+    height: 9,
+    borderRadius: 3,
+    top: 38,
+    left: 29,
   },
   body: {
     maxWidth: 320,

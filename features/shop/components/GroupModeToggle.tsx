@@ -16,7 +16,13 @@ export function GroupModeToggle({ mode, onChange }: GroupModeToggleProps) {
 
   return (
     <View
-      style={[styles.wrap, { backgroundColor: colors.sunken, borderColor: colors.border }]}
+      style={[
+        styles.wrap,
+        {
+          backgroundColor: colors.sunken,
+          borderColor: colors.border,
+        },
+      ]}
       accessibilityRole="tablist"
       testID="shop-group-toggle"
     >
@@ -39,7 +45,7 @@ export function GroupModeToggle({ mode, onChange }: GroupModeToggleProps) {
             style={({ pressed }) => [
               ensureMinTouchTarget(styles.tab),
               {
-                backgroundColor: selected ? colors.card : 'transparent',
+                backgroundColor: selected ? colors.brand.yolkSoft : 'transparent',
                 opacity: pressed ? 0.75 : 1,
               },
             ]}

@@ -66,12 +66,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.lg + 2,
     paddingTop: spacing.lg,
     paddingBottom: spacing.xxl,
-    gap: spacing.lg,
+    gap: spacing.xl,
   },
   syncSlot: {
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
 });

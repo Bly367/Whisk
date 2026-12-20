@@ -1,6 +1,21 @@
-import { brand, darkPalette, lightPalette } from '@/constants/tokens';
+import { brand, darkPalette, elevation, lightPalette } from '@/constants/tokens';
 
 export type ColorSchemeName = 'light' | 'dark';
+
+export type ElevationStyle = {
+  shadowColor: string;
+  shadowOffset: { width: number; height: number };
+  shadowOpacity: number;
+  shadowRadius: number;
+  elevation: number;
+};
+
+export type ThemeElevation = {
+  none: ElevationStyle;
+  soft: ElevationStyle;
+  raised: ElevationStyle;
+  yolkGlow: ElevationStyle;
+};
 
 export type ThemeColors = {
   brand: {
@@ -13,6 +28,7 @@ export type ThemeColors = {
   canvas: string;
   card: string;
   sunken: string;
+  elevated: string;
   textPrimary: string;
   textSecondary: string;
   textOnYolk: string;
@@ -24,6 +40,8 @@ export type ThemeColors = {
   tabInactive: string;
   tabBar: string;
   overlay: string;
+  hairline: string;
+  elevation: ThemeElevation;
 };
 
 export function getThemeColors(scheme: ColorSchemeName): ThemeColors {
@@ -41,6 +59,7 @@ export function getThemeColors(scheme: ColorSchemeName): ThemeColors {
     canvas: palette.surface.canvas,
     card: palette.surface.card,
     sunken: palette.surface.sunken,
+    elevated: palette.surface.elevated,
     textPrimary: palette.text.primary,
     textSecondary: palette.text.secondary,
     textOnYolk: lightPalette.text.primary,
@@ -50,7 +69,21 @@ export function getThemeColors(scheme: ColorSchemeName): ThemeColors {
     error: palette.semantic.error,
     info: palette.semantic.info,
     tabInactive: palette.text.secondary,
-    tabBar: palette.surface.card,
-    overlay: scheme === 'dark' ? 'rgba(0,0,0,0.55)' : 'rgba(36,31,24,0.4)',
+    tabBar: palette.surface.elevated,
+    overlay: scheme === 'dark' ? 'rgba(0,0,0,0.55)' : 'rgba(30,26,23,0.4)',
+    hairline: palette.border.subtle,
+    elevation: {
+      ...elevation,
+      soft: {
+        ...elevation.soft,
+        shadowOpacity: scheme === 'dark' ? 0.35 : elevation.soft.shadowOpacity,
+        shadowColor: scheme === 'dark' ? '#000000' : elevation.soft.shadowColor,
+      },
+      raised: {
+        ...elevation.raised,
+        shadowOpacity: scheme === 'dark' ? 0.4 : elevation.raised.shadowOpacity,
+        shadowColor: scheme === 'dark' ? '#000000' : elevation.raised.shadowColor,
+      },
+    },
   };
 }
