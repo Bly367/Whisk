@@ -1,7 +1,9 @@
+import * as ImagePicker from 'expo-image-picker';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { pickRecipePhotoSource, RecipePhoto } from '@/components/recipes/RecipePhoto';
 import { IngredientLine, ServingStepper } from '@/components/recipes/ServingControls';
 import { Button } from '@/components/ui/Button';
 import { Chip, ChipRow } from '@/components/ui/Chip';
@@ -12,6 +14,7 @@ import type { UnitSystem } from '@/features/recipes/scale';
 import { isUnitSystemAvailable } from '@/features/recipes/scale';
 import { useUnitPreferenceStore } from '@/features/recipes/unitPreferenceStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import { cacheRecipeImage } from '@/import/images';
 import { useAutoImportStore } from '@/import/autoImportStore';
 
 const UNIT_OPTIONS: { value: UnitSystem; label: string }[] = [
@@ -26,7 +29,11 @@ const UNIT_UNAVAILABLE_HINT =
 export default function RecipeDetailScreen() {
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const recipe = useMemo(() => (id ? getRepositories().recipes.getById(id) : null), [id]);
+  const [recipeVersion, setRecipeVersion] = useState(0);
+  const recipe = useMemo(() => {
+    void recipeVersion;
+    return id ? getRepositories().recipes.getById(id) : null;
+  }, [id, recipeVersion]);
   const tags = useMemo(() => getRepositories().tags.list(), []);
   const system = useUnitPreferenceStore((s) => s.system);
   const setSystem = useUnitPreferenceStore((s) => s.setSystem);
@@ -34,6 +41,45 @@ export default function RecipeDetailScreen() {
 
   const baseServings = recipe?.servings && recipe.servings > 0 ? recipe.servings : 1;
   const [servings, setServings] = useState(baseServings);
+
+  const applyPickedUri = async (pickedUri: string) => {
+    if (!recipe) return;
+    const cached = await cacheRecipeImage(pickedUri);
+    getRepositories().recipes.update(recipe.id, { imageUri: cached });
+    setRecipeVersion((value) => value + 1);
+  };
+
+  const handlePickPhoto = () => {
+    if (!recipe) return;
+    pickRecipePhotoSource({
+      library: () => {
+        void (async () => {
+          const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+          if (!permission.granted) return;
+          const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            quality: 0.9,
+          });
+          if (!result.canceled && result.assets[0]?.uri) {
+            await applyPickedUri(result.assets[0].uri);
+          }
+        })();
+      },
+      camera: () => {
+        void (async () => {
+          const permission = await ImagePicker.requestCameraPermissionsAsync();
+          if (!permission.granted) return;
+          const result = await ImagePicker.launchCameraAsync({
+            mediaTypes: ['images'],
+            quality: 0.9,
+          });
+          if (!result.canceled && result.assets[0]?.uri) {
+            await applyPickedUri(result.assets[0].uri);
+          }
+        })();
+      },
+    });
+  };
 
   if (!recipe) {
     return (
@@ -77,12 +123,14 @@ export default function RecipeDetailScreen() {
         contentContainerStyle={[styles.content, { backgroundColor: colors.canvas }]}
         style={{ flex: 1, backgroundColor: colors.canvas }}
       >
-        <View
-          style={[
-            styles.hero,
-            { backgroundColor: colors.brand.yolkSoft, borderColor: colors.border },
-          ]}
-          accessible={false}
+        <RecipePhoto
+          uri={recipe.imageUri}
+          variant="hero"
+          title={recipe.title}
+          overlayTitle={false}
+          editable
+          onPickPhoto={handlePickPhoto}
+          testID="recipe-detail-photo"
         />
         <Text variant="title1">{recipe.title}</Text>
 
@@ -238,11 +286,6 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
-  },
-  hero: {
-    height: 160,
-    borderRadius: radius.card,
-    borderWidth: 1,
   },
   metaPills: {
     flexDirection: 'row',

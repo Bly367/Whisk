@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { RecipePhoto } from '@/components/recipes/RecipePhoto';
 import { Text } from '@/components/ui/Text';
 import { radius, spacing } from '@/constants/tokens';
 import type { RecipeListItem } from '@/data/contracts';
@@ -49,7 +50,12 @@ export function RecipeCard({
         })
       }
     >
-      <View style={[styles.thumb, { backgroundColor: colors.brand.yolkSoft }]} accessible={false} />
+      <RecipePhoto
+        uri={recipe.imageUri}
+        variant="card"
+        title={recipe.title}
+        testID={`recipe-photo-${recipe.id}`}
+      />
       <View style={styles.body}>
         <Text variant="headline" numberOfLines={2}>
           {recipe.title}
@@ -109,11 +115,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: 1,
     alignItems: 'center',
-  },
-  thumb: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.control,
   },
   body: {
     flex: 1,

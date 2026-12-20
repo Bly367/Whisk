@@ -25,6 +25,12 @@ export { useImportSessionStore } from '@/import/sessionStore';
 
 export { canonicalizeUrl, detectSource, extractUrl, isSocialSource } from '@/import/parse/url';
 export { extractRecipeJsonLd, extractPageMetadata } from '@/import/parse/jsonLd';
+export {
+  pickBestRecipeImage,
+  sanitizeRecipeImageUrl,
+  cacheRecipeImage,
+  withCachedRecipeImage,
+} from '@/import/images';
 export { draftFromPastedText } from '@/import/parse/pasteText';
 export { draftFromTranscript } from '@/import/parse/transcript';
 export { parseRecipeText } from '@/import/parse/parseRecipeText';

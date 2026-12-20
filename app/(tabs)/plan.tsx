@@ -20,6 +20,7 @@ import {
 } from '@/components/plan/planUiStore';
 import { RecipePickerModal } from '@/components/plan/RecipePickerModal';
 import { formatWeekRange, weekDays } from '@/components/plan/weekUtils';
+import { RecipePhoto } from '@/components/recipes/RecipePhoto';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { SnackbarShell } from '@/components/ui/SnackbarShell';
@@ -584,10 +585,8 @@ export default function PlanScreen() {
                   </Text>
                 ) : (
                   slotEntries.map((entry) => {
-                    const title =
-                      (entry.recipeId && recipesById.get(entry.recipeId)?.title) ||
-                      entry.note ||
-                      'Meal';
+                    const linked = entry.recipeId ? recipesById.get(entry.recipeId) : undefined;
+                    const title = linked?.title || entry.note || 'Meal';
                     return (
                       <Pressable
                         key={entry.id}
@@ -613,6 +612,12 @@ export default function PlanScreen() {
                           },
                         ]}
                       >
+                        <RecipePhoto
+                          uri={linked?.imageUri ?? null}
+                          variant="thumb"
+                          title={title}
+                          testID={`plan-photo-${entry.id}`}
+                        />
                         <Text variant="body" numberOfLines={2} style={styles.entryTitle}>
                           {title}
                         </Text>
@@ -821,11 +826,11 @@ const styles = StyleSheet.create({
   entryRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.control,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    gap: spacing.sm,
   },
   entryTitle: {
     flex: 1,
