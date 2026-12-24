@@ -19,15 +19,19 @@ describe('ios-sim-verify workflow contract', () => {
     expect(workflow).toContain('macos-26');
     expect(workflow).toContain('macos-26-retry');
     expect(workflow).toContain("always() && needs.macos-26.result != 'success'");
-    // macos-15 cannot build Whisk (Xcode < 26.6); soft-fail so the commit check stays green.
-    expect(workflow).toMatch(
+    // continue-on-error is invalid on a job that calls a reusable workflow.
+    expect(workflow).not.toMatch(
       /macos-15:\s*\n(?:[ \t]+.+\n)*?[ \t]+continue-on-error:\s*true/,
     );
     expect(workflow).toContain('queue-watchdog');
     expect(workflow).toContain('10 * 60 * 1000');
-    expect(fs.readFileSync(path.join(root, '.github/workflows/ios-sim-verify-runner.yml'), 'utf8')).toContain(
-      'runs-on: ${{ inputs.runner }}',
-    );
+    const runner = fs.readFileSync(path.join(root, '.github/workflows/ios-sim-verify-runner.yml'), 'utf8');
+    expect(runner).toContain('runs-on: ${{ inputs.runner }}');
+    // macos-15 cannot build Whisk (Xcode < 26.6). Skip inside the called workflow
+    // so that job succeeds and does not redden the commit check.
+    expect(runner).toContain("runner == \"macos-15\"");
+    expect(runner).toContain('skip=true');
+    expect(runner).toMatch(/Fail job on red flows[\s\S]*steps\.xcode\.outputs\.skip != 'true'/);
   });
 
   it('builds with expo prebuild and xcodebuild, caches pods/DerivedData/node_modules', () => {

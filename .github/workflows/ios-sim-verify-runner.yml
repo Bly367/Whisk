@@ -114,6 +114,9 @@ jobs:
           xcrun simctl list devices available | head -80
 
       - name: Require Xcode 26.6
+        id: xcode
+        env:
+          IOS_RUNNER_LABEL: ${{ inputs.runner }}
         run: |
           ver="$(xcodebuild -version | awk '/^Xcode /{print $2}')"
           echo "Xcode ${ver}"
@@ -122,13 +125,25 @@ jobs:
           import os, sys
           ver = os.popen("xcodebuild -version").read().split()[1]
           parts = [int(p) for p in ver.split(".")[:2]]
+          runner = os.environ.get("IOS_RUNNER_LABEL", "")
+          out = os.environ["GITHUB_OUTPUT"]
           if parts < [26, 6]:
+              # macos-15 is a queue fallback only. Succeed without Maestro so
+              # the caller workflow stays green when macos-26 passes.
+              if runner == "macos-15":
+                  print(f"Xcode {ver} is below 26.6; skipping macos-15 verify")
+                  with open(out, "a", encoding="utf-8") as fh:
+                      fh.write("skip=true\n")
+                  sys.exit(0)
               print(f"Xcode {ver} is below 26.6; this runner cannot build Whisk")
               sys.exit(1)
+          with open(out, "a", encoding="utf-8") as fh:
+              fh.write("skip=false\n")
           PY
 
       - name: Build iOS simulator app
         id: build
+        if: steps.xcode.outputs.skip != 'true'
         run: |
           chmod +x scripts/ios-verify/*.sh
           mkdir -p "$IOS_VERIFY_OUT/logs"
@@ -157,6 +172,7 @@ jobs:
           echo "runner=${{ inputs.runner }}" >> "$IOS_VERIFY_OUT/logs/runner.txt"
 
       - name: Boot simulator and install app
+        if: steps.xcode.outputs.skip != 'true'
         run: |
           set -euo pipefail
           UDID="$(./scripts/ios-verify/boot-sim.sh)"
@@ -175,6 +191,7 @@ jobs:
 
       - name: Run Maestro flows
         id: maestro
+        if: steps.xcode.outputs.skip != 'true'
         run: |
           set +e
           ./scripts/ios-verify/run-flows.sh
@@ -184,7 +201,7 @@ jobs:
           exit $code
 
       - name: Total job timing
-        if: always()
+        if: always() && steps.xcode.outputs.skip != 'true'
         run: |
           end=$(date +%s)
           start=${{ steps.jobstart.outputs.epoch }}
@@ -194,7 +211,7 @@ jobs:
           fi
 
       - name: Upload artifacts
-        if: always()
+        if: always() && steps.xcode.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact != '' && inputs.artifact || format('ios-sim-verify-{0}', inputs.runner) }}
@@ -203,7 +220,7 @@ jobs:
           retention-days: 14
 
       - name: Fail job on red flows
-        if: always()
+        if: always() && steps.xcode.outputs.skip != 'true'
         run: |
           if [ "${{ steps.maestro.outputs.exit_code }}" != "0" ] && [ -n "${{ steps.maestro.outputs.exit_code }}" ]; then
             echo "Maestro reported failures"
